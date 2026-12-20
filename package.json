@@ -1,47 +1,22 @@
 {
   "name": "sorx-space",
-  "version": "2.0.0",
-  "scripts": {
-    "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build --prod",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "e2e": "ng e2e",
-    "cypress:open": "cypress open",
-    "cypress:run": "cypress run"
-  },
+  "version": "3.0.0",
   "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "bun run scripts/sync-github.ts",
+    "dev": "vite",
+    "build": "bun run sync && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
-    "@angular/animations": "~13.1.0",
-    "@angular/common": "~13.1.0",
-    "@angular/compiler": "~13.1.0",
-    "@angular/core": "~13.1.0",
-    "@angular/forms": "~13.1.0",
-    "@angular/platform-browser": "~13.1.0",
-    "@angular/platform-browser-dynamic": "~13.1.0",
-    "@angular/router": "~13.1.0",
-    "@fontsource/nunito": "^4.5.0",
-    "@fontsource/raleway": "^4.5.0",
-    "ngx-markdown": "^13.0.0",
-    "rxjs": "^7.4.0",
-    "tslib": "^2.2.0",
-    "zone.js": "~0.11.4"
+    "solid-js": "^1.9.3"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "~13.1.1",
-    "@angular/cli": "~13.1.1",
-    "@angular/compiler-cli": "~13.1.0",
-    "@cypress/schematic": "^1.5.1",
-    "@types/jasmine": "~3.6.0",
-    "@types/node": "^12.11.1",
-    "cypress": "^9.1.1",
-    "jasmine-core": "~3.7.0",
-    "karma": "~6.3.0",
-    "karma-coverage": "~2.0.3",
-    "karma-firefox-launcher": "^2.1.1",
-    "karma-jasmine": "~4.0.0",
-    "karma-jasmine-html-reporter": "^1.5.0",
-    "typescript": "~4.5.3"
+    "@types/bun": "^1.1.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vite-plugin-solid": "^2.11.0"
   }
 }

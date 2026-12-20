@@ -1,0 +1,57 @@
+[
+  {
+    "year": 1997,
+    "activity": "Born",
+    "vanue": null,
+    "location": null
+  },
+  {
+    "year": 2015,
+    "range": "2014–15",
+    "activity": "Senior High School",
+    "vanue": "N.H.S.S",
+    "location": "Jabalpur"
+  },
+  {
+    "year": 2020,
+    "range": "2016–20",
+    "activity": "B.E., Computer Science",
+    "vanue": "IPS Academy",
+    "location": "Indore"
+  },
+  {
+    "year": 2021,
+    "range": "2021–24",
+    "activity": "Solution Engineer",
+    "vanue": "Gammastack",
+    "location": "Indore",
+    "highlights": [
+      "Built end-to-end production features with Laravel, Angular, Nginx, Docker & PostgreSQL.",
+      "Automated routine Linux ops to speed up deployments and reduce developer overhead."
+    ]
+  },
+  {
+    "year": 2024,
+    "range": "2024",
+    "activity": "Sr. Solution Engineer",
+    "vanue": "Gammastack",
+    "location": "Indore",
+    "highlights": [
+      "Cut critical SQL query times from 60s → 3s via indexing, partitioning, and tuning.",
+      "Optimized Docker environments, reducing resource usage by 40%.",
+      "Built scalable CI/CD pipelines and mentored developers across teams."
+    ]
+  },
+  {
+    "year": 2024,
+    "range": "2024–26",
+    "activity": "Team Lead",
+    "vanue": "Gammastack",
+    "location": "Indore",
+    "highlights": [
+      "Led backend engineering for Go, PostgreSQL, Docker & AWS platforms (10M+ daily txns, 2k+ users/min).",
+      "Delivered 60–80% performance gains across critical services while lowering infra costs.",
+      "Directed architecture, CI/CD strategy, code quality reviews, and automated testing."
+    ]
+  }
+]

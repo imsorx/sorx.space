@@ -1,46 +1,26 @@
-<h1 align="center">
-  <br>
-  <img src="https://hotemoji.com/images/dl/i/ghost-emoji-by-twitter.png" alt="Ghost" width="25">
-  S O R X
-  <br>
-</h1>
-<h4 align="center">A portfolio website design.</h4>
-<p align="center">
-  <img src="https://img.shields.io/npm/v/npm?style=flat-square">
-  <img src="https://img.shields.io/npm/v/@angular/cli?label=%40angular%2Fcli&style=flat-square">
-</p>
-<p align="center">
-  <a href="#overview">Overview</a> •
-  <a href="#build">Build</a> •
-  <a href="#author">Author</a> 
-</p>
+# Sourabh Patel (`sorx.space` v3)
 
-# Overview
+Personal showcase and interactive WebGL shader portfolio built with **SolidJS**, **Vite**, **TypeScript**, and **Bun**.
 
-<p align="center">
-</p>
-A simple website build without CSS frameworks and mockups, I love to experiments around a lot and you can see some of it here ;)
-
-## Build
-
-Install all dependencies:
+## Development
 
 ```bash
-$npm i
+# Install dependencies
+bun install
+
+# Sync projects from GitHub Repos API
+bun run sync
+
+# Start local dev server
+bun run dev
+
+# Sync + production build
+bun run build
 ```
 
-To start development server (Hot-reload), run following command:
+## Structure
 
-```bash
-$ng serve -o
-```
-
-To build ( add `--prod` for production build)
-
-```bash
-$ng build --prod
-```
-
-## Author
-
-[![](https://img.shields.io/badge/SorX-Sourabh--Patel-green?style=for-the-badge)](https://imsorx.github.io)
+- `src/App.tsx` — Split-screen manifesto layout + interactive dossier
+- `src/components/OdinforceScene.tsx` — Frameless retro comic pixel-art Mjölnir & Odinforce scene with full-pane rising embers
+- `src/components/DossierSection.tsx` — Expandable borderless section list
+- `scripts/sync-github.ts` — Build-time sync of recent public repos into `src/data/projects.json` (timeline and resources/setup are maintained locally in `src/data/`)
