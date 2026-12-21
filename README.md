@@ -1,46 +1,33 @@
-<h1 align="center">
-  <br>
-  <img src="https://hotemoji.com/images/dl/i/ghost-emoji-by-twitter.png" alt="Ghost" width="25">
-  S O R X
-  <br>
-</h1>
-<h4 align="center">A portfolio website design.</h4>
-<p align="center">
-  <img src="https://img.shields.io/npm/v/npm?style=flat-square">
-  <img src="https://img.shields.io/npm/v/@angular/cli?label=%40angular%2Fcli&style=flat-square">
-</p>
-<p align="center">
-  <a href="#overview">Overview</a> •
-  <a href="#build">Build</a> •
-  <a href="#author">Author</a> 
-</p>
+# Sourabh Patel (`sorx.space` v3)
 
-# Overview
+Personal portfolio built with **SolidJS**, **Vite**, **TypeScript**, and **Bun**, featuring a WebGL ambient backdrop and a Canvas 2D pixel-art Mjölnir scene.
 
-<p align="center">
-</p>
-A simple website build without CSS frameworks and mockups, I love to experiments around a lot and you can see some of it here ;)
-
-## Build
-
-Install all dependencies:
+## Development
 
 ```bash
-$npm i
+# Install dependencies
+bun install
+
+# Optional: sync projects from GitHub Repos API into src/data/projects.json
+bun run sync
+
+# Start local dev server
+bun run dev
+
+# Typecheck
+bun run typecheck
+
+# Production build (uses local src/data/projects.json)
+bun run build
 ```
 
-To start development server (Hot-reload), run following command:
+## Structure
 
-```bash
-$ng serve -o
-```
-
-To build ( add `--prod` for production build)
-
-```bash
-$ng build --prod
-```
-
-## Author
-
-[![](https://img.shields.io/badge/SorX-Sourabh--Patel-green?style=for-the-badge)](https://imsorx.github.io)
+- `src/App.tsx` — Split-screen layout, navigation, and email copy action
+- `src/components/AmbientBg.tsx` — Subtle WebGL ambient glow, dot-matrix, and film-grain background
+- `src/components/OdinforceScene.tsx` — Frameless retro comic pixel-art Mjölnir & Odinforce Canvas 2D scene with full-pane rising embers
+- `src/components/DossierSection.tsx` — Expandable borderless project list
+- `src/components/TimelineSection.tsx` — Git-graph style career timeline ending at `origin`
+- `src/components/SetupSection.tsx` — Local hardware/editor setup grid
+- `src/components/ResourcesView.tsx` — Searchable bookmarks & web resources view
+- `scripts/sync-github.ts` — Opt-in sync of recent public repos into `src/data/projects.json` (timeline and resources/setup are maintained locally in `src/data/`)

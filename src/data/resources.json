@@ -1,0 +1,149 @@
+{
+  "bookmarks": [
+    {
+      "title": "Color & Backgrounds",
+      "items": [
+        {
+          "label": "Colorhunt",
+          "url": "https://colorhunt.co"
+        },
+        {
+          "label": "WebGradient",
+          "url": "https://webgradients.com/"
+        },
+        {
+          "label": "The Pattern Library",
+          "url": "http://thepatternlibrary.com/"
+        },
+        {
+          "label": "Pexels",
+          "url": "https://www.pexels.com/"
+        }
+      ]
+    },
+    {
+      "title": "Icons",
+      "items": [
+        {
+          "label": "Unicons Icons",
+          "url": "https://iconscout.com/unicons"
+        },
+        {
+          "label": "Remix Icons",
+          "url": "https://remixicon.com/"
+        },
+        {
+          "label": "Feather Icons",
+          "url": "https://feathericons.com/"
+        },
+        {
+          "label": "Icons8",
+          "url": "https://icons8.com/icons/"
+        }
+      ]
+    }
+  ],
+  "setup": [
+    {
+      "title": "Code Editor",
+      "items": [
+        {
+          "label": "GitLens"
+        },
+        {
+          "label": "PHP Intelephense"
+        },
+        {
+          "label": "Prettier"
+        },
+        {
+          "label": "ESLint"
+        },
+        {
+          "label": "GitHub Dark Theme"
+        },
+        {
+          "label": "Material Icon Theme"
+        }
+      ],
+      "note": "I use VS Code as my primary code editor"
+    },
+    {
+      "title": "Terminal",
+      "items": [
+        {
+          "label": "PowerShell + oh-my-posh"
+        },
+        {
+          "label": "bash + oh-my-posh (Linux)"
+        }
+      ]
+    },
+    {
+      "title": "BattleStation",
+      "items": [
+        {
+          "label": "Ryzen 3 3300X"
+        },
+        {
+          "label": "16 GB RAM"
+        },
+        {
+          "label": "500GB M.2 + 1TB HDD"
+        },
+        {
+          "label": "NVIDIA RTX 2060"
+        },
+        {
+          "label": "Gigabyte 34\" 180 Hz + LG 24\" 144 Hz"
+        },
+        {
+          "label": "Razer Viper Mini, Viper Ultimate"
+        },
+        {
+          "label": "Epomaker TH80, Keychron K2 V2"
+        }
+      ]
+    },
+    {
+      "title": "Laptop",
+      "items": [
+        {
+          "label": "Ryzen 7 7435HS"
+        },
+        {
+          "label": "24 GB RAM"
+        },
+        {
+          "label": "512GB + 1TB SSD"
+        },
+        {
+          "label": "NVIDIA RTX 4050 Laptop"
+        },
+        {
+          "label": "MSI G274QPF E2 (1440p 144 Hz)"
+        },
+        {
+          "label": "Aula F99"
+        }
+      ]
+    },
+    {
+      "title": "Agent Workstation",
+      "items": [
+        {
+          "label": "Raspberry Pi 4 Model B"
+        },
+        {
+          "label": "4 GB RAM"
+        },
+        {
+          "label": "64GB microSD"
+        },
+        {
+          "label": "Debian 13 (trixie, aarch64)"
+        }
+      ]
+    }
+  ]
+}
