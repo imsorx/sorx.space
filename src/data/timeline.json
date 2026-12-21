@@ -3,25 +3,22 @@
     "year": 2015,
     "range": "2014–15",
     "activity": "Senior High School",
-    "venue": "N.H.S.S",
-    "location": "Jabalpur"
+    "venue": "N.H.S.S"
   },
   {
     "year": 2020,
     "range": "2016–20",
     "activity": "B.E., Computer Science",
-    "venue": "IPS Academy",
-    "location": "Indore"
+    "venue": "IPS Academy"
   },
   {
     "year": 2021,
     "range": "2021–24",
     "activity": "Solution Engineer",
     "venue": "Gammastack",
-    "location": "Indore",
     "highlights": [
-      "Built end-to-end production features with Laravel, Angular, Nginx, Docker & PostgreSQL.",
-      "Automated routine Linux ops to speed up deployments and reduce developer overhead."
+      "Built production features with Laravel, Angular, Nginx, Docker, and PostgreSQL.",
+      "Automated routine Linux ops tasks to shorten deployments."
     ]
   },
   {
@@ -29,11 +26,10 @@
     "range": "2024",
     "activity": "Sr. Solution Engineer",
     "venue": "Gammastack",
-    "location": "Indore",
     "highlights": [
-      "Cut critical SQL query times from 60s → 3s via indexing, partitioning, and tuning.",
-      "Optimized Docker environments, reducing resource usage by 40%.",
-      "Built scalable CI/CD pipelines and mentored developers across teams."
+      "Cut critical SQL query times from 60s to 3s with indexing, partitioning, and tuning.",
+      "Optimized Docker environments and cut resource usage by 40%.",
+      "Built CI/CD pipelines and mentored developers across teams."
     ]
   },
   {
@@ -41,11 +37,16 @@
     "range": "2024–26",
     "activity": "Team Lead",
     "venue": "Gammastack",
-    "location": "Indore",
     "highlights": [
-      "Led backend engineering for Go, PostgreSQL, Docker & AWS platforms (10M+ daily txns, 2k+ users/min).",
-      "Delivered 60–80% performance gains across critical services while lowering infra costs.",
-      "Directed architecture, CI/CD strategy, code quality reviews, and automated testing."
+      "Led backend work for Go, PostgreSQL, Docker, and AWS platforms (10M+ daily txns, 2k+ peak users/min).",
+      "Improved core service performance by 60–80%, cutting latency and infra costs.",
+      "Handled architecture, CI/CD, code reviews, and automated testing."
     ]
+  },
+  {
+    "year": 2026,
+    "range": "2026",
+    "activity": "Principal Development Engineer",
+    "venue": "Calsoft"
   }
 ]

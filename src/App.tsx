@@ -2,23 +2,22 @@ import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { AmbientBg } from './components/AmbientBg';
 import { OdinforceScene } from './components/OdinforceScene';
 import { DossierSection } from './components/DossierSection';
-import { ResourcesView } from './components/ResourcesView';
 import { SetupSection } from './components/SetupSection';
 import { TimelineSection } from './components/TimelineSection';
 import projectsData from './data/projects.json';
-import resourcesData from './data/resources.json';
+import setupData from './data/setup.json';
 import timelineData from './data/timeline.json';
-import type { DossierEntry, RawTimelineEntry, ResourcesPayload } from './types';
+import type { DossierEntry, RawTimelineEntry, SetupCategory } from './types';
 
-type TabView = 'overview' | 'resources';
+type TabView = 'overview' | 'setup';
 
 const projects = projectsData as DossierEntry[];
-const resources = resourcesData as ResourcesPayload;
+const setup = setupData as SetupCategory[];
 const timeline = timelineData as RawTimelineEntry[];
 
 export default function App() {
   const getInitialTab = (): TabView =>
-    window.location.hash === '#resources' ? 'resources' : 'overview';
+    window.location.hash === '#setup' ? 'setup' : 'overview';
 
   const [tab, setTab] = createSignal<TabView>(getInitialTab());
   const [activeTitle, setActiveTitle] = createSignal(projects[0]?.title ?? '');
@@ -40,8 +39,8 @@ export default function App() {
     if (tab() === next) return;
     setTab(next);
     const nextUrl =
-      next === 'resources'
-        ? `${window.location.pathname}${window.location.search}#resources`
+      next === 'setup'
+        ? `${window.location.pathname}${window.location.search}#setup`
         : `${window.location.pathname}${window.location.search}`;
     window.history.pushState(null, '', nextUrl);
   };
@@ -69,7 +68,7 @@ export default function App() {
 
   const emailLabel = () => {
     const s = copyStatus();
-    if (s === 'copied') return 'Copied!';
+    if (s === 'copied') return 'Copied';
     if (s === 'failed') return 'Copy failed';
     return 'Email';
   };
@@ -87,7 +86,7 @@ export default function App() {
           <div class="hero-block">
             <div class="status-line">
               <span class="status-dot" aria-hidden="true" />
-              <span>Open to Sr roles</span>
+              <span>Open to Sr. roles</span>
             </div>
             <h1>
               Sourabh
@@ -95,15 +94,14 @@ export default function App() {
               Patel
             </h1>
             <p>
-              Building high-throughput backend systems in Go, cloud infrastructure, and fast web
-              apps.
+              Building Go backend systems, cloud infrastructure, and web apps.
             </p>
             <div class="impact-strip" aria-label="Career highlights">
               <span><strong>5+ yrs</strong> exp</span>
               <span class="impact-sep" aria-hidden="true">·</span>
               <span><strong>10M+</strong> daily txns</span>
               <span class="impact-sep" aria-hidden="true">·</span>
-              <span><strong>60s → 3s</strong> queries</span>
+              <span><strong>60s → 3s</strong> SQL queries</span>
             </div>
             <div class="stack-line" aria-label="Tech stack">
               <span>Go · PostgreSQL · Redis · Docker · AWS</span>
@@ -114,7 +112,7 @@ export default function App() {
           <OdinforceScene />
 
           <div class="links-bottom">
-            <div class="links-group">
+            <nav class="links-group links-nav" aria-label="Primary">
               <button
                 type="button"
                 classList={{ 'nav-active': tab() === 'overview' }}
@@ -125,12 +123,14 @@ export default function App() {
               </button>
               <button
                 type="button"
-                classList={{ 'nav-active': tab() === 'resources' }}
-                aria-current={tab() === 'resources' ? 'page' : undefined}
-                onClick={() => switchTab('resources')}
+                classList={{ 'nav-active': tab() === 'setup' }}
+                aria-current={tab() === 'setup' ? 'page' : undefined}
+                onClick={() => switchTab('setup')}
               >
-                Resources
+                Setup
               </button>
+            </nav>
+            <div class="links-group links-external">
               <a href="https://github.com/imsorx" target="_blank" rel="noopener">
                 GitHub ↗
               </a>
@@ -150,7 +150,14 @@ export default function App() {
         <main class="right-pane">
           <Show
             when={tab() === 'overview'}
-            fallback={<ResourcesView categories={resources.bookmarks} onActivate={setActiveTitle} />}
+            fallback={
+              <SetupSection
+                categories={setup}
+                startIndex={1}
+                activeTitle={activeTitle()}
+                onActivate={setActiveTitle}
+              />
+            }
           >
             <DossierSection
               heading="01 / Projects"
@@ -161,13 +168,6 @@ export default function App() {
             />
 
             <TimelineSection entries={timeline} />
-
-            <SetupSection
-              categories={resources.setup}
-              startIndex={3}
-              activeTitle={activeTitle()}
-              onActivate={setActiveTitle}
-            />
           </Show>
         </main>
       </div>

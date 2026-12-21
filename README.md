@@ -23,11 +23,17 @@ bun run build
 
 ## Structure
 
-- `src/App.tsx` — Split-screen layout, navigation, and email copy action
-- `src/components/AmbientBg.tsx` — Subtle WebGL ambient glow, dot-matrix, and film-grain background
-- `src/components/OdinforceScene.tsx` — Frameless retro comic pixel-art Mjölnir & Odinforce Canvas 2D scene with full-pane rising embers
-- `src/components/DossierSection.tsx` — Expandable borderless project list
-- `src/components/TimelineSection.tsx` — Git-graph style career timeline ending at `origin`
-- `src/components/SetupSection.tsx` — Local hardware/editor setup grid
-- `src/components/ResourcesView.tsx` — Searchable bookmarks & web resources view
-- `scripts/sync-github.ts` — Opt-in sync of recent public repos into `src/data/projects.json` (timeline and resources/setup are maintained locally in `src/data/`)
+- `src/App.tsx`: Split-screen layout, navigation, and email copy action
+- `src/components/AmbientBg.tsx`: Subtle WebGL ambient glow, dot-matrix, and film-grain background
+- `src/components/OdinforceScene.tsx`: Frameless retro comic pixel-art Mjölnir & Odinforce Canvas 2D scene with full-pane rising embers
+- `src/components/DossierSection.tsx`: Expandable borderless project list
+- `src/components/TimelineSection.tsx`: Git-graph style career timeline ending at `origin`
+- `src/components/SetupSection.tsx`: Local hardware, editor, and terminal setup view (`#setup`)
+- `scripts/sync-github.ts`: Opt-in sync of recent public repos into `src/data/projects.json` (timeline and setup are maintained locally in `src/data/`)
+
+## Design Decisions
+
+- **Dark-only theme (`#07080d` obsidian + gold/amber):** Built around the Odinforce/Mjölnir pixel-art scene; no light mode toggle shipped.
+- **`Geist Mono` & uppercase tracked section tags:** Fits the git-graph timeline and code-editor portfolio motif.
+- **Dot-matrix & ambient glow backdrop (`AmbientBg.tsx`):** Grounds the pixel-art hammer scene across the full viewport without visible borders.
+- **`↗` on external links:** Marks links that open in a new tab next to internal tab switches (`Overview` / `Setup`).

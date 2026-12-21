@@ -1,8 +1,8 @@
 [
   {
     "title": "opencode-plugins",
-    "meta": "TypeScript",
-    "description": "Sidebar plugins for OpenCode V2: OpenCode Go quota bars & context-window mosaic.",
+    "meta": "TS",
+    "description": "Sidebar plugins for OpenCode V2: OpenCode Go quota bars and context-window mosaic",
     "links": [
       {
         "label": "GitHub ↗",
@@ -12,8 +12,8 @@
   },
   {
     "title": "Grid",
-    "meta": "JavaScript · ★ 1",
-    "description": "A chat app built on top of Electron",
+    "meta": "TS/JS · ★ 1",
+    "description": "Chat app built on Electron",
     "links": [
       {
         "label": "GitHub ↗",
@@ -23,8 +23,8 @@
   },
   {
     "title": "SLan",
-    "meta": "CSS",
-    "description": "A simple, fast LAN messenger",
+    "meta": "JS",
+    "description": "LAN messenger",
     "links": [
       {
         "label": "GitHub ↗",
@@ -34,8 +34,8 @@
   },
   {
     "title": "sorx.space",
-    "meta": "TypeScript · ★ 1",
-    "description": "Personal website",
+    "meta": "TS · ★ 1",
+    "description": "This portfolio site (SolidJS, Vite, TypeScript)",
     "links": [
       {
         "label": "Live ↗",
@@ -49,8 +49,8 @@
   },
   {
     "title": "blog",
-    "meta": "Markdown",
-    "description": "A simple markdown based blog ;)",
+    "meta": "MD",
+    "description": "Markdown-based blog ;)",
     "links": [
       {
         "label": "GitHub ↗",
