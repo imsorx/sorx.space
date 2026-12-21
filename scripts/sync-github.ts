@@ -41,6 +41,20 @@ async function fetchText(url: string): Promise<string | null> {
   }
 }
 
+const SHORT_LANG: Record<string, string> = {
+  TypeScript: 'TS',
+  JavaScript: 'JS',
+  Markdown: 'MD',
+  Python: 'PY',
+  Rust: 'RS',
+  Shell: 'SH'
+};
+
+function shortLang(lang: string | null): string | null {
+  if (!lang) return null;
+  return SHORT_LANG[lang] ?? lang;
+}
+
 async function syncProjects() {
   const reposRaw = await fetchText(REPOS_API);
   if (reposRaw) {
@@ -63,7 +77,7 @@ async function syncProjects() {
 
     if (repos.length > 0) {
       const mapped: DossierEntry[] = repos.map((r) => {
-        const meta = [r.language, r.stargazers_count > 0 ? `★ ${r.stargazers_count}` : null]
+        const meta = [shortLang(r.language), r.stargazers_count > 0 ? `★ ${r.stargazers_count}` : null]
           .filter(Boolean)
           .join(' · ');
 
@@ -80,7 +94,7 @@ async function syncProjects() {
         return {
           title: r.name,
           meta,
-          description: r.description ?? 'Open-source repository on GitHub.',
+          description: r.description ?? '',
           links
         };
       });

@@ -907,7 +907,7 @@ export function OdinforceScene() {
         ref={stageRef}
         class="odinforce-stage"
         role="img"
-        aria-label="High-detail retro comic pixel-art animation of Mjölnir hovering inside a swirling golden Odinforce runic halo"
+        aria-label="Pixel-art animation of Mjölnir hovering inside a rotating golden runic ring"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       />

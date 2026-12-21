@@ -1,0 +1,88 @@
+[
+  {
+    "title": "Editor & Terminal",
+    "items": [
+      {
+        "label": "Zed"
+      },
+      {
+        "label": "JetBrains Mono Nerd Font"
+      },
+      {
+        "label": "Vercel Dark theme"
+      },
+      {
+        "label": "Ghostty (macOS, Linux)"
+      },
+      {
+        "label": "Rex + WSL (Windows)"
+      }
+    ]
+  },
+  {
+    "title": "BattleStation",
+    "items": [
+      {
+        "label": "Ryzen 3 3300X"
+      },
+      {
+        "label": "16 GB RAM"
+      },
+      {
+        "label": "500 GB M.2 + 1 TB HDD"
+      },
+      {
+        "label": "NVIDIA RTX 2060"
+      },
+      {
+        "label": "Gigabyte 34\" 180 Hz + LG 24\" 144 Hz"
+      },
+      {
+        "label": "Razer Viper Mini, Viper Ultimate"
+      },
+      {
+        "label": "Epomaker TH80, Keychron K2 V2"
+      }
+    ]
+  },
+  {
+    "title": "Laptop",
+    "items": [
+      {
+        "label": "Ryzen 7 7435HS"
+      },
+      {
+        "label": "24 GB RAM"
+      },
+      {
+        "label": "512 GB + 1 TB SSD"
+      },
+      {
+        "label": "NVIDIA RTX 4050 Laptop"
+      },
+      {
+        "label": "MSI G274QPF E2 (1440p 144 Hz)"
+      },
+      {
+        "label": "Aula F99"
+      }
+    ]
+  },
+  {
+    "title": "Agent Workstation",
+    "items": [
+      {
+        "label": "Raspberry Pi 4 Model B"
+      },
+      {
+        "label": "4 GB RAM"
+      },
+      {
+        "label": "64 GB microSD"
+      },
+      {
+        "label": "Debian 13 (trixie, aarch64)"
+      }
+    ]
+  }
+]
