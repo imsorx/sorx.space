@@ -801,13 +801,84 @@ export function OdinforceScene() {
     ro.observe(stageRef);
     resize();
 
+    let rafId = 0;
+    let lastNow = performance.now();
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (reducedMotion || document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      const dt = Math.min(0.05, (now - lastNow) * 0.001);
+      lastNow = now;
+
+      const targetSurge = hovered() ? 1 : 0;
+      surge += (targetSurge - surge) * Math.min(1, dt * 4.8);
+
+      const energy = clamp(surge, 0, 1);
+      simTime += dt * (1 + energy * 0.65);
+
+      for (const e of embers) {
+        e.y -= e.speed * dt * (1 + energy * 0.85);
+        e.x += Math.sin(simTime * 0.65 + e.phase) * e.drift * dt;
+        if (e.y < -0.02) {
+          e.y = 1.02;
+          e.x = Math.random();
+        }
+        if (e.x < -0.02) e.x = 1.02;
+        if (e.x > 1.02) e.x = -0.02;
+      }
+
+      for (let i = bolts.length - 1; i >= 0; i--) {
+        bolts[i].life += dt;
+        if (bolts[i].life >= bolts[i].maxLife) bolts.splice(i, 1);
+      }
+
+      boltCooldown -= dt;
+      const maxBolts = hovered() ? 4 : 2;
+      if (boltCooldown <= 0 && bolts.length < maxBolts) {
+        spawnBoltFromRing(energy, simTime);
+        boltCooldown = hovered() ? 0.14 + Math.random() * 0.24 : 0.85 + Math.random() * 1.6;
+      }
+
+      renderFrame(simTime);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (reducedMotion || document.hidden || rafId) return;
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(tick);
+    };
+
     const onMotionChange = (e: MediaQueryListEvent) => {
       reducedMotion = e.matches;
-      if (reducedMotion) renderFrame(simTime);
+      if (reducedMotion) {
+        stopLoop();
+        renderFrame(simTime);
+      } else {
+        startLoop();
+      }
     };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
     motionQuery.addEventListener('change', onMotionChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     if (reducedMotion) {
+      simTime = 1.0;
       const pts = makeBolt(centerX - 34, centerY - 32, centerX - 88, centerY - 22, 6);
       bolts.push({
         points: pts,
@@ -816,58 +887,16 @@ export function OdinforceScene() {
         maxLife: 0.25,
         intensity: 0.9
       });
-      renderFrame(1.0);
+      renderFrame(simTime);
+    } else {
+      startLoop();
     }
 
-    let rafId = 0;
-    let lastNow = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - lastNow) * 0.001);
-      lastNow = now;
-
-      if (!reducedMotion) {
-        const targetSurge = hovered() ? 1 : 0;
-        surge += (targetSurge - surge) * Math.min(1, dt * 4.8);
-
-        const energy = clamp(surge, 0, 1);
-        simTime += dt * (1 + energy * 0.65);
-
-        for (const e of embers) {
-          e.y -= e.speed * dt * (1 + energy * 0.85);
-          e.x += Math.sin(simTime * 0.65 + e.phase) * e.drift * dt;
-          if (e.y < -0.02) {
-            e.y = 1.02;
-            e.x = Math.random();
-          }
-          if (e.x < -0.02) e.x = 1.02;
-          if (e.x > 1.02) e.x = -0.02;
-        }
-
-        for (let i = bolts.length - 1; i >= 0; i--) {
-          bolts[i].life += dt;
-          if (bolts[i].life >= bolts[i].maxLife) bolts.splice(i, 1);
-        }
-
-        boltCooldown -= dt;
-        const maxBolts = hovered() ? 4 : 2;
-        if (boltCooldown <= 0 && bolts.length < maxBolts) {
-          spawnBoltFromRing(energy, simTime);
-          boltCooldown = hovered() ? 0.14 + Math.random() * 0.24 : 0.85 + Math.random() * 1.6;
-        }
-
-        renderFrame(simTime);
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-
     onCleanup(() => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro.disconnect();
       motionQuery.removeEventListener('change', onMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     });
   });
 

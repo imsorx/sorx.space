@@ -6,9 +6,9 @@
   "scripts": {
     "sync": "bun run scripts/sync-github.ts",
     "dev": "vite",
-    "build": "bun run sync && vite build",
+    "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.scripts.json --noEmit"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

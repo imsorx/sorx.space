@@ -58,16 +58,40 @@ export function AmbientBg() {
     if (!gl) return;
 
     const compile = (type: number, src: string) => {
-      const sh = gl.createShader(type)!;
+      const sh = gl.createShader(type);
+      if (!sh) return null;
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
       return sh;
     };
 
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT_SHADER));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG_SHADER));
+    const vert = compile(gl.VERTEX_SHADER, VERT_SHADER);
+    const frag = compile(gl.FRAGMENT_SHADER, FRAG_SHADER);
+    if (!vert || !frag) {
+      if (vert) gl.deleteShader(vert);
+      if (frag) gl.deleteShader(frag);
+      return;
+    }
+
+    const prog = gl.createProgram();
+    if (!prog) {
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      return;
+    }
+    gl.attachShader(prog, vert);
+    gl.attachShader(prog, frag);
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      gl.deleteProgram(prog);
+      gl.deleteShader(vert);
+      gl.deleteShader(frag);
+      return;
+    }
     gl.useProgram(prog);
 
     const buf = gl.createBuffer();
@@ -81,30 +105,89 @@ export function AmbientBg() {
     const uRes = gl.getUniformLocation(prog, 'u_res');
     const uTime = gl.getUniformLocation(prog, 'u_time');
 
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+    let contextLost = false;
     let rafId = 0;
+    const t0 = performance.now();
+
+    const drawFrame = (elapsedSec: number) => {
+      if (contextLost) return;
+      gl.uniform2f(uRes, canvasRef.width, canvasRef.height);
+      gl.uniform1f(uTime, elapsedSec);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const tick = (now: number) => {
+      if (contextLost || reducedMotion || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      drawFrame((now - t0) * 0.001);
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (contextLost || reducedMotion || document.hidden || rafId) return;
+      rafId = requestAnimationFrame(tick);
+    };
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvasRef.width = window.innerWidth * dpr;
-      canvasRef.height = window.innerHeight * dpr;
+      canvasRef.width = Math.max(1, Math.round(window.innerWidth * dpr));
+      canvasRef.height = Math.max(1, Math.round(window.innerHeight * dpr));
       gl.viewport(0, 0, canvasRef.width, canvasRef.height);
+      drawFrame(reducedMotion ? 0 : (performance.now() - t0) * 0.001);
+    };
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+      if (reducedMotion) {
+        stopLoop();
+        drawFrame(0);
+      } else {
+        startLoop();
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      stopLoop();
     };
 
     window.addEventListener('resize', resize);
-    resize();
+    motionQuery.addEventListener('change', onMotionChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    canvasRef.addEventListener('webglcontextlost', onContextLost);
 
-    const t0 = performance.now();
-    const render = (now: number) => {
-      gl.uniform2f(uRes, canvasRef.width, canvasRef.height);
-      gl.uniform1f(uTime, (now - t0) * 0.001);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      rafId = requestAnimationFrame(render);
-    };
-    rafId = requestAnimationFrame(render);
+    resize();
+    startLoop();
 
     onCleanup(() => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       window.removeEventListener('resize', resize);
+      motionQuery.removeEventListener('change', onMotionChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      canvasRef.removeEventListener('webglcontextlost', onContextLost);
+      if (!contextLost) {
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+        gl.deleteShader(vert);
+        gl.deleteShader(frag);
+      }
     });
   });
 

@@ -1,29 +1,23 @@
 [
   {
-    "year": 1997,
-    "activity": "Born",
-    "vanue": null,
-    "location": null
-  },
-  {
     "year": 2015,
     "range": "2014–15",
     "activity": "Senior High School",
-    "vanue": "N.H.S.S",
+    "venue": "N.H.S.S",
     "location": "Jabalpur"
   },
   {
     "year": 2020,
     "range": "2016–20",
     "activity": "B.E., Computer Science",
-    "vanue": "IPS Academy",
+    "venue": "IPS Academy",
     "location": "Indore"
   },
   {
     "year": 2021,
     "range": "2021–24",
     "activity": "Solution Engineer",
-    "vanue": "Gammastack",
+    "venue": "Gammastack",
     "location": "Indore",
     "highlights": [
       "Built end-to-end production features with Laravel, Angular, Nginx, Docker & PostgreSQL.",
@@ -34,7 +28,7 @@
     "year": 2024,
     "range": "2024",
     "activity": "Sr. Solution Engineer",
-    "vanue": "Gammastack",
+    "venue": "Gammastack",
     "location": "Indore",
     "highlights": [
       "Cut critical SQL query times from 60s → 3s via indexing, partitioning, and tuning.",
@@ -46,7 +40,7 @@
     "year": 2024,
     "range": "2024–26",
     "activity": "Team Lead",
-    "vanue": "Gammastack",
+    "venue": "Gammastack",
     "location": "Indore",
     "highlights": [
       "Led backend engineering for Go, PostgreSQL, Docker & AWS platforms (10M+ daily txns, 2k+ users/min).",

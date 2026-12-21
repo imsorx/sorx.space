@@ -1,9 +1,9 @@
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import type { ResourceCategory } from '../types';
+import type { BookmarkCategory } from '../types';
 
 interface ResourcesViewProps {
-  categories: ResourceCategory[];
-  onActivate: (state: number, hud: string, title: string) => void;
+  categories: BookmarkCategory[];
+  onActivate: (title: string) => void;
 }
 
 export function ResourcesView(props: ResourcesViewProps) {
@@ -24,9 +24,9 @@ export function ResourcesView(props: ResourcesViewProps) {
       .filter((cat) => cat.items.length > 0);
   });
 
-  const activate = (cat: ResourceCategory) => {
+  const activate = (cat: BookmarkCategory) => {
     setActiveTitle(cat.title);
-    props.onActivate(cat.state, cat.hud, cat.title);
+    props.onActivate(cat.title);
   };
 
   return (
@@ -38,6 +38,7 @@ export function ResourcesView(props: ResourcesViewProps) {
         <input
           type="search"
           class="filter-input"
+          aria-label="Filter resources"
           placeholder="Filter resources..."
           value={query()}
           onInput={(e) => setQuery(e.currentTarget.value)}
@@ -45,42 +46,49 @@ export function ResourcesView(props: ResourcesViewProps) {
       </div>
 
       <div class="dossier-list">
-        <For each={filtered()}>
-          {(cat) => (
-            <article
-              class="dossier-item open"
-              classList={{ active: activeTitle() === cat.title }}
-              onMouseEnter={() => activate(cat)}
-              onClick={() => activate(cat)}
-            >
-              <div class="dossier-head">
-                <h2>{cat.title}</h2>
-                <span class="dossier-meta">{cat.items.length} LINKS</span>
-              </div>
-
-              <div class="dossier-body">
-                <Show when={cat.note}>
-                  <p class="resource-note">{cat.note}</p>
-                </Show>
-                <div class="link-grid">
-                  <For each={cat.items}>
-                    {(item) => (
-                      <a
-                        href={item.url}
-                        target="_blank"
-                        rel="noopener"
-                        class="link-row"
-                      >
-                        <span>{item.label}</span>
-                        <span class="link-arrow">↗</span>
-                      </a>
-                    )}
-                  </For>
+        <Show
+          when={filtered().length > 0}
+          fallback={
+            <p class="resources-empty">No resources matching &ldquo;{query().trim()}&rdquo;.</p>
+          }
+        >
+          <For each={filtered()}>
+            {(cat) => (
+              <article
+                class="dossier-item open"
+                classList={{ active: activeTitle() === cat.title }}
+                onMouseEnter={() => activate(cat)}
+                onClick={() => activate(cat)}
+              >
+                <div class="dossier-head">
+                  <h2>{cat.title}</h2>
+                  <span class="dossier-meta">{cat.items.length} LINKS</span>
                 </div>
-              </div>
-            </article>
-          )}
-        </For>
+
+                <div class="dossier-body">
+                  <Show when={cat.note}>
+                    <p class="resource-note">{cat.note}</p>
+                  </Show>
+                  <div class="link-grid">
+                    <For each={cat.items}>
+                      {(item) => (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener"
+                          class="link-row"
+                        >
+                          <span>{item.label}</span>
+                          <span class="link-arrow">↗</span>
+                        </a>
+                      )}
+                    </For>
+                  </div>
+                </div>
+              </article>
+            )}
+          </For>
+        </Show>
       </div>
     </div>
   );

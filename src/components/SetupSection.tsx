@@ -1,11 +1,11 @@
 import { For, Show } from 'solid-js';
-import type { ResourceCategory } from '../types';
+import type { SetupCategory } from '../types';
 
 interface SetupSectionProps {
-  categories: ResourceCategory[];
+  categories: SetupCategory[];
   startIndex: number;
   activeTitle: string;
-  onActivate: (state: number, hud: string, title: string) => void;
+  onActivate: (title: string) => void;
 }
 
 export function SetupSection(props: SetupSectionProps) {
@@ -17,7 +17,7 @@ export function SetupSection(props: SetupSectionProps) {
           <section
             class="setup-section"
             classList={{ active: props.activeTitle === cat.title }}
-            onMouseEnter={() => props.onActivate(cat.state, cat.hud, cat.title)}
+            onMouseEnter={() => props.onActivate(cat.title)}
           >
             <div class="section-tag">
               {num()} / {cat.title}

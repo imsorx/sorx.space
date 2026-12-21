@@ -7,8 +7,6 @@ export interface DossierEntry {
   title: string;
   meta: string;
   description: string;
-  state: number;
-  hud: string;
   links?: DossierLink[];
 }
 
@@ -16,25 +14,33 @@ export interface RawTimelineEntry {
   year: number;
   range?: string;
   activity: string;
-  vanue?: string | null;
+  venue?: string | null;
   location?: string | null;
   highlights?: string[];
 }
 
-export interface ResourceItem {
+export interface BookmarkItem {
   label: string;
-  url?: string;
+  url: string;
 }
 
-export interface ResourceCategory {
+export interface SetupItem {
+  label: string;
+}
+
+export interface BookmarkCategory {
   title: string;
   note?: string;
-  items: ResourceItem[];
-  state: number;
-  hud: string;
+  items: BookmarkItem[];
+}
+
+export interface SetupCategory {
+  title: string;
+  note?: string;
+  items: SetupItem[];
 }
 
 export interface ResourcesPayload {
-  bookmarks: ResourceCategory[];
-  setup: ResourceCategory[];
+  bookmarks: BookmarkCategory[];
+  setup: SetupCategory[];
 }

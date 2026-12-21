@@ -41,9 +41,13 @@ export function DossierSection(props: DossierSectionProps) {
                 class="dossier-item"
                 classList={{ active: isActive(), open: isOpen() }}
                 onMouseEnter={() => props.onActivate(entry)}
-                onClick={() => toggleOpen(idx(), entry)}
               >
-                <div class="dossier-head">
+                <button
+                  type="button"
+                  class="dossier-head"
+                  aria-expanded={isOpen()}
+                  onClick={() => toggleOpen(idx(), entry)}
+                >
                   <h2>{entry.title}</h2>
                   <span class="dossier-meta-wrap">
                     <Show when={entry.meta}>
@@ -53,7 +57,7 @@ export function DossierSection(props: DossierSectionProps) {
                       {isOpen() ? '−' : '+'}
                     </span>
                   </span>
-                </div>
+                </button>
 
                 <Show when={isOpen() && (entry.description || (entry.links && entry.links.length > 0))}>
                   <div class="dossier-body">
@@ -61,7 +65,7 @@ export function DossierSection(props: DossierSectionProps) {
                       <p>{entry.description}</p>
                     </Show>
                     <Show when={entry.links && entry.links.length > 0}>
-                      <div class="dossier-links" onClick={(e) => e.stopPropagation()}>
+                      <div class="dossier-links">
                         <For each={entry.links}>
                           {(link) => (
                             <a href={link.url} target="_blank" rel="noopener">

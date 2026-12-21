@@ -231,6 +231,12 @@ body {
   font-size: 0.88rem;
 }
 
+.resources-empty {
+  padding: 20px 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
 .link-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -323,7 +329,6 @@ body {
 .dossier-item {
   border-bottom: 1px solid var(--line);
   padding: 18px 0;
-  cursor: pointer;
   transition: padding-left 0.2s ease;
 }
 
@@ -337,6 +342,27 @@ body {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.dossier-head {
+  cursor: pointer;
+}
+
+.dossier-head:focus-visible,
+.tl-git-btn:focus-visible,
+.links-bottom a:focus-visible,
+.links-bottom button:focus-visible,
+.dossier-links a:focus-visible,
+.link-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 4px;
 }
 
 .dossier-head h2 {
@@ -434,6 +460,17 @@ body {
   column-gap: 10px;
 }
 
+.tl-git-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .tl-git-row-origin {
   grid-template-columns: 14px 20px minmax(0, 1fr);
 }
@@ -489,10 +526,6 @@ body {
   align-items: stretch;
   column-gap: 10px;
   padding-bottom: 12px;
-}
-
-.tl-git-item.last .tl-git-sub {
-  padding-bottom: 0;
 }
 
 .tl-git-pipe {

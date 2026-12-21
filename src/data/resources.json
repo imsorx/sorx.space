@@ -19,9 +19,7 @@
           "label": "Pexels",
           "url": "https://www.pexels.com/"
         }
-      ],
-      "state": 0,
-      "hud": "STATE 01 // COLOR_BACKGROUNDS"
+      ]
     },
     {
       "title": "Icons",
@@ -42,9 +40,7 @@
           "label": "Icons8",
           "url": "https://icons8.com/icons/"
         }
-      ],
-      "state": 1,
-      "hud": "STATE 02 // ICONS"
+      ]
     }
   ],
   "setup": [
@@ -70,8 +66,6 @@
           "label": "Material Icon Theme"
         }
       ],
-      "state": 2,
-      "hud": "STATE 03 // CODE_EDITOR",
       "note": "I use VS Code as my primary code editor"
     },
     {
@@ -83,9 +77,7 @@
         {
           "label": "bash + oh-my-posh (Linux)"
         }
-      ],
-      "state": 3,
-      "hud": "STATE 04 // TERMINAL"
+      ]
     },
     {
       "title": "BattleStation",
@@ -111,9 +103,7 @@
         {
           "label": "Epomaker TH80, Keychron K2 V2"
         }
-      ],
-      "state": 0,
-      "hud": "STATE 01 // BATTLESTATION"
+      ]
     },
     {
       "title": "Laptop",
@@ -136,9 +126,7 @@
         {
           "label": "Aula F99"
         }
-      ],
-      "state": 1,
-      "hud": "STATE 02 // LAPTOP"
+      ]
     },
     {
       "title": "Agent Workstation",
@@ -155,9 +143,7 @@
         {
           "label": "Debian 13 (trixie, aarch64)"
         }
-      ],
-      "state": 2,
-      "hud": "STATE 03 // AGENT_WORKSTATION"
+      ]
     }
   ]
 }

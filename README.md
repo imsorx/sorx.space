@@ -1,6 +1,6 @@
 # Sourabh Patel (`sorx.space` v3)
 
-Personal showcase and interactive WebGL shader portfolio built with **SolidJS**, **Vite**, **TypeScript**, and **Bun**.
+Personal portfolio built with **SolidJS**, **Vite**, **TypeScript**, and **Bun**, featuring a WebGL ambient backdrop and a Canvas 2D pixel-art Mjölnir scene.
 
 ## Development
 
@@ -8,19 +8,26 @@ Personal showcase and interactive WebGL shader portfolio built with **SolidJS**,
 # Install dependencies
 bun install
 
-# Sync projects from GitHub Repos API
+# Optional: sync projects from GitHub Repos API into src/data/projects.json
 bun run sync
 
 # Start local dev server
 bun run dev
 
-# Sync + production build
+# Typecheck
+bun run typecheck
+
+# Production build (uses local src/data/projects.json)
 bun run build
 ```
 
 ## Structure
 
-- `src/App.tsx` — Split-screen manifesto layout + interactive dossier
-- `src/components/OdinforceScene.tsx` — Frameless retro comic pixel-art Mjölnir & Odinforce scene with full-pane rising embers
-- `src/components/DossierSection.tsx` — Expandable borderless section list
-- `scripts/sync-github.ts` — Build-time sync of recent public repos into `src/data/projects.json` (timeline and resources/setup are maintained locally in `src/data/`)
+- `src/App.tsx` — Split-screen layout, navigation, and email copy action
+- `src/components/AmbientBg.tsx` — Subtle WebGL ambient glow, dot-matrix, and film-grain background
+- `src/components/OdinforceScene.tsx` — Frameless retro comic pixel-art Mjölnir & Odinforce Canvas 2D scene with full-pane rising embers
+- `src/components/DossierSection.tsx` — Expandable borderless project list
+- `src/components/TimelineSection.tsx` — Git-graph style career timeline ending at `origin`
+- `src/components/SetupSection.tsx` — Local hardware/editor setup grid
+- `src/components/ResourcesView.tsx` — Searchable bookmarks & web resources view
+- `scripts/sync-github.ts` — Opt-in sync of recent public repos into `src/data/projects.json` (timeline and resources/setup are maintained locally in `src/data/`)

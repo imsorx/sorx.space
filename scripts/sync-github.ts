@@ -14,6 +14,21 @@ interface GitHubRepo {
   archived: boolean;
 }
 
+function safeHttpUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchText(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, {
@@ -29,33 +44,48 @@ async function fetchText(url: string): Promise<string | null> {
 async function syncProjects() {
   const reposRaw = await fetchText(REPOS_API);
   if (reposRaw) {
-    const repos = (JSON.parse(reposRaw) as GitHubRepo[])
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(reposRaw);
+    } catch {
+      console.log('[sync] Invalid JSON from GitHub API; using local src/data/projects.json');
+      return;
+    }
+
+    if (!Array.isArray(parsed)) {
+      console.log('[sync] Unexpected payload from GitHub API; using local src/data/projects.json');
+      return;
+    }
+
+    const repos = (parsed as GitHubRepo[])
       .filter((r) => !r.fork && !r.archived && r.name !== 'imsorx')
       .slice(0, 5);
 
     if (repos.length > 0) {
-      const mapped: DossierEntry[] = repos.map((r, idx) => {
-        const state = idx % 4;
+      const mapped: DossierEntry[] = repos.map((r) => {
         const meta = [r.language, r.stargazers_count > 0 ? `★ ${r.stargazers_count}` : null]
           .filter(Boolean)
           .join(' · ');
 
-        const links = [{ label: 'GitHub ↗', url: r.html_url }];
-        if (r.homepage) {
-          links.unshift({ label: 'Live ↗', url: r.homepage });
+        const links = [];
+        const homepage = safeHttpUrl(r.homepage);
+        const repoUrl = safeHttpUrl(r.html_url);
+        if (homepage) {
+          links.push({ label: 'Live ↗', url: homepage });
+        }
+        if (repoUrl) {
+          links.push({ label: 'GitHub ↗', url: repoUrl });
         }
 
         return {
           title: r.name,
           meta,
           description: r.description ?? 'Open-source repository on GitHub.',
-          state,
-          hud: `STATE 0${state + 1} // ${r.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 16)}`,
           links
         };
       });
 
-      await Bun.write(new URL('projects.json', DATA_DIR), JSON.stringify(mapped, null, 2));
+      await Bun.write(new URL('projects.json', DATA_DIR), `${JSON.stringify(mapped, null, 2)}\n`);
       console.log(`[sync] Updated src/data/projects.json (${mapped.length} repos from GitHub API)`);
       return;
     }
