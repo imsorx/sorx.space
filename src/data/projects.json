@@ -1,8 +1,38 @@
 [
   {
+    "title": "sorx.space",
+    "meta": "TS · ★ 1",
+    "description": "Personal website",
+    "links": [
+      {
+        "label": "Live ↗",
+        "url": "https://sorx.space/"
+      },
+      {
+        "label": "GitHub ↗",
+        "url": "https://github.com/imsorx/sorx.space"
+      }
+    ]
+  },
+  {
+    "title": "steamtag",
+    "meta": "Go",
+    "description": "Zero-dependency Go service that turns a Steam vanity name or SteamID64 into profile JSON or SVG badges",
+    "links": [
+      {
+        "label": "Live ↗",
+        "url": "https://steamtag.sorx.space/"
+      },
+      {
+        "label": "GitHub ↗",
+        "url": "https://github.com/imsorx/steamtag"
+      }
+    ]
+  },
+  {
     "title": "opencode-plugins",
     "meta": "TS",
-    "description": "Sidebar plugins for OpenCode V2: OpenCode Go quota bars and context-window mosaic",
+    "description": "Sidebar plugins for OpenCode V2: OpenCode Go quota bars & context-window mosaic.",
     "links": [
       {
         "label": "GitHub ↗",
@@ -12,8 +42,8 @@
   },
   {
     "title": "Grid",
-    "meta": "TS/JS · ★ 1",
-    "description": "Chat app built on Electron",
+    "meta": "JS · ★ 1",
+    "description": "A Chat app built on top of Electron",
     "links": [
       {
         "label": "GitHub ↗",
@@ -22,35 +52,9 @@
     ]
   },
   {
-    "title": "SLan",
-    "meta": "JS",
-    "description": "LAN messenger",
-    "links": [
-      {
-        "label": "GitHub ↗",
-        "url": "https://github.com/imsorx/SLan"
-      }
-    ]
-  },
-  {
-    "title": "sorx.space",
-    "meta": "TS · ★ 1",
-    "description": "This portfolio site (SolidJS, Vite, TypeScript)",
-    "links": [
-      {
-        "label": "Live ↗",
-        "url": "https://sorx.space"
-      },
-      {
-        "label": "GitHub ↗",
-        "url": "https://github.com/imsorx/sorx.space"
-      }
-    ]
-  },
-  {
     "title": "blog",
-    "meta": "MD",
-    "description": "Markdown-based blog ;)",
+    "meta": "",
+    "description": "A simple markdown based blog ;)",
     "links": [
       {
         "label": "GitHub ↗",
