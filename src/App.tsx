@@ -3,6 +3,7 @@ import { AmbientBg } from './components/AmbientBg';
 import { OdinforceScene } from './components/OdinforceScene';
 import { DossierSection } from './components/DossierSection';
 import { SetupSection } from './components/SetupSection';
+import { SteamSection } from './components/SteamSection';
 import { TimelineSection } from './components/TimelineSection';
 import projectsData from './data/projects.json';
 import setupData from './data/setup.json';
@@ -168,6 +169,8 @@ export default function App() {
             />
 
             <TimelineSection entries={timeline} />
+
+            <SteamSection />
           </Show>
         </main>
       </div>
