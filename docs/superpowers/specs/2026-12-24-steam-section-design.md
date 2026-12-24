@@ -7,7 +7,7 @@ Add live Steam profile info for `imsorx` to the `sorx.space` homepage (`Overview
 ## Goals, Non-Goals, Anti-Goals
 
 - **Goals:**
-  - Fetch and render live Steam profile info (`status`, `current_game`, optional `level`, `games_count`, `total_playtime_hours`, and `recent_games`) from `https://steamtag.sorx.space/v1/imsorx?include=level,games,recent`.
+  - Fetch and render live Steam profile info (`status`, `current_game`, optional `level`, `games_count`, `total_playtime_hours`, and `recent_games`) from `https://steamtag.sorx.space/v1/imsorx?include=games,recent`.
   - Blend seamlessly into `sorx.space`'s obsidian (`#07080d`) and amber (`#f5b942`) `Geist Mono` design grammar (`section-tag`, `1px` `--line` dividers, borderless rows, `↗` on external links).
   - Support complete UI states: loading, loaded (public), empty/private, and error with a working `Retry` button.
 - **Non-Goals:**
@@ -40,7 +40,7 @@ Add live Steam profile info for `imsorx` to the `sorx.space` homepage (`Overview
 
 ### Data Fetching and Types
 - Add `SteamRecentGame` and `SteamProfile` interfaces in `src/types.ts` matching SteamTag's `UserProfile` JSON payload (`steam_id`, `username`, `display_name`, `profile_url`, `avatar_url`, `status`, `status_code`, `current_game?`, `current_game_id?`, `country?`, `level?`, `games_count?`, `total_playtime_hours?`, `recent_games?`, `is_public`, `last_logoff?`, `fetched_at`).
-- Endpoint constant: `https://steamtag.sorx.space/v1/imsorx?include=level,games,recent` with header `Accept: application/json`.
+- Endpoint constant: `https://steamtag.sorx.space/v1/imsorx?include=games,recent` with header `Accept: application/json`.
 - Fallback Steam profile URL (used if API fails before returning `profile_url`): `https://steamcommunity.com/id/imsorx`.
 - Request timeout: `8000ms` via `AbortController`, aborted automatically on component cleanup.
 - Safe URL helper (`safeHttpUrl`) restricts external `href` values to `http:` or `https:`.

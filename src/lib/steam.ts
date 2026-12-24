@@ -2,7 +2,7 @@ import type { SteamProfile, SteamRecentGame } from '../types';
 
 export const STEAMTAG_BASE_URL = 'https://steamtag.sorx.space';
 export const STEAM_USERNAME = 'imsorx';
-export const STEAM_ENDPOINT = `${STEAMTAG_BASE_URL}/v1/${STEAM_USERNAME}?include=level,games,recent`;
+export const STEAM_ENDPOINT = `${STEAMTAG_BASE_URL}/v1/${STEAM_USERNAME}?include=games,recent`;
 export const STEAM_FALLBACK_URL = `https://steamcommunity.com/id/${STEAM_USERNAME}`;
 export const STEAM_FETCH_TIMEOUT_MS = 8000;
 

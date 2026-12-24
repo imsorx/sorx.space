@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Endpoint: `https://steamtag.sorx.space/v1/imsorx?include=level,games,recent` with header `Accept: application/json`.
+- Endpoint: `https://steamtag.sorx.space/v1/imsorx?include=games,recent` with header `Accept: application/json`.
 - Fallback Steam profile URL: `https://steamcommunity.com/id/imsorx`.
 - Request timeout: `8000ms` via `AbortController`; abort on cleanup and before a new retry request.
 - Zero new npm dependencies; no backend proxy, build-time snapshot, API key, or `localStorage` cache.
@@ -43,7 +43,7 @@
   - `SteamRecentGame`: `{ app_id: number; name: string; playtime_2weeks_hours: number }`
   - `SteamProfile`: `{ steam_id: string; username: string; display_name: string; profile_url: string; avatar_url: string; status: string; status_code: number; current_game?: string; current_game_id?: string; country?: string; level?: number; games_count?: number; total_playtime_hours?: number; recent_games?: SteamRecentGame[]; is_public: boolean; last_logoff?: string; fetched_at: string }`
 - Produces in `src/lib/steam.ts`:
-  - Constants: `STEAMTAG_BASE_URL = 'https://steamtag.sorx.space'`, `STEAM_USERNAME = 'imsorx'`, `STEAM_ENDPOINT = 'https://steamtag.sorx.space/v1/imsorx?include=level,games,recent'`, `STEAM_FALLBACK_URL = 'https://steamcommunity.com/id/imsorx'`, `STEAM_FETCH_TIMEOUT_MS = 8000`
+  - Constants: `STEAMTAG_BASE_URL = 'https://steamtag.sorx.space'`, `STEAM_USERNAME = 'imsorx'`, `STEAM_ENDPOINT = 'https://steamtag.sorx.space/v1/imsorx?include=games,recent'`, `STEAM_FALLBACK_URL = 'https://steamcommunity.com/id/imsorx'`, `STEAM_FETCH_TIMEOUT_MS = 8000`
   - `safeHttpUrl(raw: string | null | undefined): string | null`
   - `formatHours(hours: number): string | null`
   - `isActiveSteamStatus(profile: Pick<SteamProfile, 'current_game' | 'status_code'>): boolean`
