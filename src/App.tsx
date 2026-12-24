@@ -21,7 +21,7 @@ export default function App() {
     window.location.hash === '#setup' ? 'setup' : 'overview';
 
   const [tab, setTab] = createSignal<TabView>(getInitialTab());
-  const [activeTitle, setActiveTitle] = createSignal(projects[0]?.title ?? '');
+  const [activeTitle, setActiveTitle] = createSignal('');
   const [copyStatus, setCopyStatus] = createSignal<'idle' | 'copied' | 'failed'>('idle');
   let copyTimer: number | undefined;
 
@@ -85,28 +85,32 @@ export default function App() {
           </div>
 
           <div class="hero-block">
-            <div class="status-line">
-              <span class="status-dot" aria-hidden="true" />
-              <span>Open to Sr. roles</span>
+            <div class="hero-main">
+              <div class="status-line">
+                <span class="status-dot" aria-hidden="true" />
+                <span>Open to Sr. roles</span>
+              </div>
+              <h1>
+                Sourabh{' '}
+                <br />
+                Patel
+              </h1>
             </div>
-            <h1>
-              Sourabh
-              <br />
-              Patel
-            </h1>
-            <p>
-              Building Go backend systems, cloud infrastructure, and web apps.
-            </p>
-            <div class="impact-strip" aria-label="Career highlights">
-              <span><strong>5+ yrs</strong> exp</span>
-              <span class="impact-sep" aria-hidden="true">·</span>
-              <span><strong>10M+</strong> daily txns</span>
-              <span class="impact-sep" aria-hidden="true">·</span>
-              <span><strong>60s → 3s</strong> SQL queries</span>
-            </div>
-            <div class="stack-line" aria-label="Tech stack">
-              <span>Go · PostgreSQL · Redis · Docker · AWS</span>
-              <span>TypeScript · SolidJS</span>
+            <div class="hero-aside">
+              <p>
+                Building Go backend systems, cloud infrastructure, and web apps.
+              </p>
+              <div class="impact-strip" aria-label="Career highlights">
+                <span><strong>5+ yrs</strong> exp</span>
+                <span class="impact-sep" aria-hidden="true">·</span>
+                <span><strong>10M+</strong> daily txns</span>
+                <span class="impact-sep" aria-hidden="true">·</span>
+                <span><strong>60s → 3s</strong> SQL queries</span>
+              </div>
+              <div class="stack-line" aria-label="Tech stack">
+                <span>Go · PostgreSQL · Redis · Docker · AWS</span>
+                <span>TypeScript · SolidJS</span>
+              </div>
             </div>
           </div>
 
@@ -162,9 +166,12 @@ export default function App() {
           >
             <DossierSection
               heading="01 / Projects"
-              entries={projects}
+              entries={projects.slice(0, 3)}
               activeTitle={activeTitle()}
-              defaultOpenIndex={0}
+              moreLink={{
+                label: 'More on GitHub ↗',
+                url: 'https://github.com/imsorx?tab=repositories'
+              }}
               onActivate={handleActivate}
             />
 
