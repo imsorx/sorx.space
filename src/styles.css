@@ -279,6 +279,7 @@ button.dossier-head {
 .links-bottom a:focus-visible,
 .links-bottom button:focus-visible,
 .dossier-links a:focus-visible,
+.steam-panel:focus-visible,
 .steam-profile-link:focus-visible,
 .steam-retry:focus-visible,
 .steam-fallback-link:focus-visible,
@@ -550,6 +551,8 @@ button.dossier-head {
   color: var(--text);
   text-decoration: none;
   letter-spacing: -0.02em;
+  min-width: 0;
+  overflow-wrap: anywhere;
   transition: color 0.15s;
 }
 
@@ -733,5 +736,9 @@ button.dossier-head {
   }
   .tl-git-btn {
     display: grid;
+  }
+  .steam-retry {
+    min-width: 44px;
+    justify-content: flex-start;
   }
 }

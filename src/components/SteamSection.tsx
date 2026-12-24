@@ -18,13 +18,18 @@ export function SteamSection() {
   const [state, setState] = createSignal<SteamState>({ kind: 'loading' });
   let activeController: AbortController | null = null;
   let requestId = 0;
+  let panelRef: HTMLDivElement | undefined;
+  let retryBtnRef: HTMLButtonElement | undefined;
 
-  const load = async () => {
+  const load = async (fromUserRetry = false) => {
     activeController?.abort();
     const controller = new AbortController();
     activeController = controller;
     const id = ++requestId;
     setState({ kind: 'loading' });
+    if (fromUserRetry) {
+      panelRef?.focus();
+    }
 
     try {
       const profile = await fetchSteamProfile(controller.signal);
@@ -33,6 +38,9 @@ export function SteamSection() {
     } catch {
       if (id !== requestId) return;
       setState({ kind: 'error' });
+      if (fromUserRetry) {
+        retryBtnRef?.focus();
+      }
     } finally {
       if (activeController === controller) {
         activeController = null;
@@ -86,7 +94,7 @@ export function SteamSection() {
         03 / Steam
       </div>
 
-      <div class="steam-panel" aria-live="polite">
+      <div class="steam-panel" aria-live="polite" tabIndex={-1} ref={panelRef}>
         <Switch>
           <Match when={state().kind === 'loading'}>
             <p class="steam-message">Loading Steam status...</p>
@@ -96,7 +104,12 @@ export function SteamSection() {
             <div class="steam-error">
               <p class="steam-message">Could not load Steam status.</p>
               <div class="steam-actions">
-                <button type="button" class="steam-retry" onClick={() => void load()}>
+                <button
+                  type="button"
+                  class="steam-retry"
+                  ref={retryBtnRef}
+                  onClick={() => void load(true)}
+                >
                   Retry
                 </button>
                 <a
