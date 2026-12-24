@@ -86,7 +86,7 @@ export function SteamSection() {
   };
 
   const eyebrowLabel = (profile: SteamProfile, hasFeatured: boolean): string => {
-    if (profile.current_game?.trim()) return 'Live on Steam';
+    if (profile.current_game?.trim()) return 'Live';
     if (hasFeatured) return `${profile.status} · Last played`;
     return profile.status;
   };
