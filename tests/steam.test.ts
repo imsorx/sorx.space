@@ -152,6 +152,7 @@ describe('fetchSteamProfile', () => {
     }) as typeof fetch;
 
     const result = await fetchSteamProfile(undefined, mockFetch);
+    expect(seenUrl).toBe('https://steamtag.sorx.space/v1/imsorx?include=games,recent');
     expect(seenUrl).toBe(STEAM_ENDPOINT);
     expect(seenAccept).toBe('application/json');
     expect(result.username).toBe('imsorx');
