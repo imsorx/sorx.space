@@ -5,6 +5,67 @@ export const STEAM_USERNAME = 'imsorx';
 export const STEAM_ENDPOINT = `${STEAMTAG_BASE_URL}/v1/${STEAM_USERNAME}?include=games,recent`;
 export const STEAM_FALLBACK_URL = `https://steamcommunity.com/id/${STEAM_USERNAME}`;
 export const STEAM_FETCH_TIMEOUT_MS = 8000;
+const STEAM_COVER_BASE_URL = 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps';
+const STEAM_APP_ID_RE = /^\d{1,12}$/;
+
+export interface FeaturedSteamGame {
+  name: string;
+  appId: string | null;
+  isLive: boolean;
+}
+
+function validSteamAppId(raw: string | number | null | undefined): string | null {
+  if (raw == null) return null;
+  const text = typeof raw === 'number' ? (Number.isInteger(raw) && raw >= 0 ? String(raw) : '') : raw.trim();
+  return STEAM_APP_ID_RE.test(text) ? text : null;
+}
+
+export function steamStoreUrl(appId: string | number | null | undefined): string | null {
+  const id = validSteamAppId(appId);
+  return id ? `https://store.steampowered.com/app/${id}` : null;
+}
+
+export function steamHeaderImageUrl(appId: string | number | null | undefined): string | null {
+  const id = validSteamAppId(appId);
+  return id ? `${STEAM_COVER_BASE_URL}/${id}/header.jpg` : null;
+}
+
+export function getFeaturedSteamGame(profile: SteamProfile): FeaturedSteamGame | null {
+  const current = profile.current_game?.trim();
+  if (current) {
+    const directId = validSteamAppId(profile.current_game_id);
+    const matched = directId
+      ? null
+      : profile.recent_games?.find((g) => g.name.trim().toLowerCase() === current.toLowerCase());
+    return {
+      name: current,
+      appId: directId ?? (matched ? validSteamAppId(matched.app_id) : null),
+      isLive: true
+    };
+  }
+  const top = profile.recent_games?.[0];
+  if (top) {
+    return {
+      name: top.name,
+      appId: validSteamAppId(top.app_id),
+      isLive: false
+    };
+  }
+  return null;
+}
+
+export function getSegmentCount(hours: number, maxHours: number, totalSegments: number): number {
+  if (
+    !Number.isFinite(hours) ||
+    !Number.isFinite(maxHours) ||
+    hours <= 0 ||
+    maxHours <= 0 ||
+    totalSegments <= 0
+  ) {
+    return 0;
+  }
+  return Math.max(1, Math.min(totalSegments, Math.round((hours / maxHours) * totalSegments)));
+}
 
 export function safeHttpUrl(raw: string | null | undefined): string | null {
   if (!raw) return null;
@@ -24,7 +85,10 @@ export function safeHttpUrl(raw: string | null | undefined): string | null {
 export function formatHours(hours: number): string | null {
   if (!Number.isFinite(hours) || hours < 0) return null;
   const rounded = Math.round(hours * 10) / 10;
-  return Number.isInteger(rounded) ? `${rounded}h` : `${rounded.toFixed(1)}h`;
+  const formatted = Number.isInteger(rounded)
+    ? rounded.toLocaleString('en-US')
+    : rounded.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${formatted}h`;
 }
 
 export function isActiveSteamStatus(
