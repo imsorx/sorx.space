@@ -4,8 +4,12 @@ import {
   STEAM_FALLBACK_URL,
   fetchSteamProfile,
   formatHours,
+  getFeaturedSteamGame,
+  getSegmentCount,
   isActiveSteamStatus,
-  safeHttpUrl
+  safeHttpUrl,
+  steamHeaderImageUrl,
+  steamStoreUrl
 } from '../lib/steam';
 import type { SteamProfile } from '../types';
 
@@ -14,8 +18,12 @@ type SteamState =
   | { kind: 'loaded'; profile: SteamProfile }
   | { kind: 'error' };
 
+const TOTAL_SEGMENTS = 16;
+const SEGMENT_INDICES = Array.from({ length: TOTAL_SEGMENTS }, (_, i) => i);
+
 export function SteamSection() {
   const [state, setState] = createSignal<SteamState>({ kind: 'loading' });
+  const [bannerFailedUrl, setBannerFailedUrl] = createSignal<string | null>(null);
   let activeController: AbortController | null = null;
   let requestId = 0;
   let panelRef: HTMLDivElement | undefined;
@@ -27,6 +35,7 @@ export function SteamSection() {
     activeController = controller;
     const id = ++requestId;
     setState({ kind: 'loading' });
+    setBannerFailedUrl(null);
     if (fromUserRetry) {
       panelRef?.focus();
     }
@@ -76,9 +85,9 @@ export function SteamSection() {
     return stats;
   };
 
-  const statusText = (profile: SteamProfile): string => {
-    const game = profile.current_game?.trim();
-    if (game) return `Playing ${game}`;
+  const eyebrowLabel = (profile: SteamProfile, hasFeatured: boolean): string => {
+    if (profile.current_game?.trim()) return 'Live on Steam';
+    if (hasFeatured) return `${profile.status} · Last played`;
     return profile.status;
   };
 
@@ -87,6 +96,11 @@ export function SteamSection() {
 
   const displayName = (profile: SteamProfile): string =>
     profile.display_name.trim() || profile.username;
+
+  const loadedProfile = (): SteamProfile | undefined => {
+    const current = state();
+    return current.kind === 'loaded' ? current.profile : undefined;
+  };
 
   return (
     <section class="steam-section" aria-labelledby="steam-heading">
@@ -97,11 +111,13 @@ export function SteamSection() {
       <div class="steam-panel" aria-live="polite" tabIndex={-1} ref={panelRef}>
         <Switch>
           <Match when={state().kind === 'loading'}>
-            <p class="steam-message">Loading Steam status...</p>
+            <div class="steam-state-pad">
+              <p class="steam-message">Loading Steam status...</p>
+            </div>
           </Match>
 
           <Match when={state().kind === 'error'}>
-            <div class="steam-error">
+            <div class="steam-state-pad steam-error">
               <p class="steam-message">Could not load Steam status.</p>
               <div class="steam-actions">
                 <button
@@ -124,83 +140,182 @@ export function SteamSection() {
             </div>
           </Match>
 
-          <Match when={state().kind === 'loaded' ? (state() as { kind: 'loaded'; profile: SteamProfile }).profile : undefined}>
+          <Match when={loadedProfile()}>
             {(profile) => {
               const stats = () => statsFor(profile());
               const recent = () => profile().recent_games ?? [];
+              const featured = () => (profile().is_public ? getFeaturedSteamGame(profile()) : null);
               const active = () => isActiveSteamStatus(profile());
+              const bannerUrl = () => {
+                const f = featured();
+                const url = f?.appId ? steamHeaderImageUrl(f.appId) : null;
+                return url && url !== bannerFailedUrl() ? url : null;
+              };
+              const featuredHref = () => {
+                const f = featured();
+                return (f?.appId ? steamStoreUrl(f.appId) : null) ?? profileHref(profile());
+              };
+              const maxHours = () =>
+                recent().reduce((max, g) => Math.max(max, g.playtime_2weeks_hours), 0);
+              const total2w = () =>
+                recent().reduce((sum, g) => sum + g.playtime_2weeks_hours, 0);
 
               return (
-                <div class="steam-content">
-                  <div class="steam-head">
-                    <a
-                      class="steam-profile-link"
-                      href={profileHref(profile())}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      {displayName(profile())} ↗
-                    </a>
-                    <Show when={profile().is_public}>
-                      <span class="steam-status">
+                <Show
+                  when={profile().is_public}
+                  fallback={
+                    <div class="steam-state-pad steam-content">
+                      <a
+                        class="steam-profile-link"
+                        href={profileHref(profile())}
+                        target="_blank"
+                        rel="noopener"
+                      >
+                        {displayName(profile())} ↗
+                      </a>
+                      <p class="steam-message">Profile is private on Steam.</p>
+                    </div>
+                  }
+                >
+                  <div class="steam-banner">
+                    <Show when={bannerUrl()}>
+                      {(src) => (
+                        <div class="steam-banner-bg" aria-hidden="true">
+                          <img
+                            class="steam-banner-img"
+                            src={src()}
+                            alt=""
+                            width="460"
+                            height="215"
+                            loading="lazy"
+                            onError={() => setBannerFailedUrl(src())}
+                          />
+                          <div class="steam-halftone" />
+                        </div>
+                      )}
+                    </Show>
+
+                    <div class="steam-banner-fg">
+                      <span class="steam-status" classList={{ 'steam-status-live': active() }}>
                         <span
                           class="steam-dot"
                           classList={{ 'steam-dot-active': active() }}
                           aria-hidden="true"
                         />
-                        <span>{statusText(profile())}</span>
+                        <span>{eyebrowLabel(profile(), Boolean(featured()))}</span>
                       </span>
-                    </Show>
-                  </div>
 
-                  <Show
-                    when={profile().is_public}
-                    fallback={<p class="steam-message">Profile is private on Steam.</p>}
-                  >
-                    <Show when={stats().length > 0}>
-                      <div class="steam-stats">
+                      <Show when={featured()}>
+                        {(game) => (
+                          <a
+                            class="steam-featured-title"
+                            href={featuredHref()}
+                            target="_blank"
+                            rel="noopener"
+                          >
+                            {game().name} ↗
+                          </a>
+                        )}
+                      </Show>
+
+                      <div class="steam-meta">
+                        <a
+                          class="steam-profile-link"
+                          href={profileHref(profile())}
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          {displayName(profile())} ↗
+                        </a>
                         <For each={stats()}>
-                          {(stat, idx) => (
+                          {(stat) => (
                             <>
-                              <Show when={idx() > 0}>
-                                <span class="impact-sep" aria-hidden="true">
-                                  ·
-                                </span>
-                              </Show>
+                              <span class="impact-sep" aria-hidden="true">
+                                ·
+                              </span>
                               <span>{stat}</span>
                             </>
                           )}
                         </For>
                       </div>
-                    </Show>
+                    </div>
+                  </div>
 
-                    <div class="steam-recent">
-                      <div class="steam-recent-label">Recent (2w)</div>
-                      <Show
-                        when={recent().length > 0}
-                        fallback={
-                          <p class="steam-message">No games played in the last 2 weeks.</p>
-                        }
-                      >
-                        <ul class="steam-games-list">
-                          <For each={recent()}>
-                            {(game) => {
-                              const hours = formatHours(game.playtime_2weeks_hours);
-                              return (
-                                <li class="steam-games-row">
-                                  <span class="steam-game-name">{game.name}</span>
-                                  <Show when={hours}>
-                                    <span class="steam-game-hours">{hours}</span>
-                                  </Show>
-                                </li>
-                              );
-                            }}
-                          </For>
-                        </ul>
+                  <div class="steam-recent">
+                    <div class="steam-recent-head">
+                      <span>Recent (2w)</span>
+                      <Show when={recent().length > 0 && formatHours(total2w())}>
+                        {(total) => <span class="steam-recent-total">{total()} played</span>}
                       </Show>
                     </div>
-                  </Show>
-                </div>
+
+                    <Show
+                      when={recent().length > 0}
+                      fallback={
+                        <p class="steam-message">No games played in the last 2 weeks.</p>
+                      }
+                    >
+                      <ul class="steam-games-list">
+                        <For each={recent()}>
+                          {(game) => {
+                            const f = featured();
+                            const isLiveRow =
+                              Boolean(f?.isLive) &&
+                              ((f?.appId != null && String(game.app_id) === f.appId) ||
+                                (f?.appId == null &&
+                                  game.name.trim().toLowerCase() === f?.name.toLowerCase()));
+                            const filled = getSegmentCount(
+                              game.playtime_2weeks_hours,
+                              maxHours(),
+                              TOTAL_SEGMENTS
+                            );
+                            const hours = formatHours(game.playtime_2weeks_hours);
+                            const href = steamStoreUrl(game.app_id);
+
+                            return (
+                              <li class="steam-games-row" classList={{ 'is-live': isLiveRow }}>
+                                <span class="steam-node-col" aria-hidden="true">
+                                  <span class="steam-node">{isLiveRow ? '*' : '○'}</span>
+                                </span>
+                                <Show
+                                  when={href}
+                                  fallback={<span class="steam-game-name">{game.name}</span>}
+                                >
+                                  {(url) => (
+                                    <a
+                                      class="steam-game-link"
+                                      href={url()}
+                                      target="_blank"
+                                      rel="noopener"
+                                    >
+                                      {game.name} ↗
+                                    </a>
+                                  )}
+                                </Show>
+                                <span class="steam-seg-bar" aria-hidden="true">
+                                  <For each={SEGMENT_INDICES}>
+                                    {(idx) => (
+                                      <span
+                                        class="steam-seg-cell"
+                                        classList={{
+                                          filled: idx < filled && !isLiveRow,
+                                          'filled-live': idx < filled && isLiveRow
+                                        }}
+                                      />
+                                    )}
+                                  </For>
+                                </span>
+                                <Show when={hours}>
+                                  <span class="steam-game-hours">{hours}</span>
+                                </Show>
+                              </li>
+                            );
+                          }}
+                        </For>
+                      </ul>
+                    </Show>
+                  </div>
+                </Show>
               );
             }}
           </Match>
@@ -208,12 +323,7 @@ export function SteamSection() {
       </div>
 
       <div class="steam-footer">
-        <a
-          class="steam-credit"
-          href={STEAMTAG_BASE_URL}
-          target="_blank"
-          rel="noopener"
-        >
+        <a class="steam-credit" href={STEAMTAG_BASE_URL} target="_blank" rel="noopener">
           via SteamTag ↗
         </a>
       </div>

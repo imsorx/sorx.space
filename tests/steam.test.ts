@@ -3,9 +3,13 @@ import {
   STEAM_ENDPOINT,
   fetchSteamProfile,
   formatHours,
+  getFeaturedSteamGame,
+  getSegmentCount,
   isActiveSteamStatus,
   parseSteamProfile,
-  safeHttpUrl
+  safeHttpUrl,
+  steamHeaderImageUrl,
+  steamStoreUrl
 } from '../src/lib/steam';
 
 const baseProfile = {
@@ -51,10 +55,12 @@ describe('safeHttpUrl', () => {
 });
 
 describe('formatHours', () => {
-  test('formats whole, fractional, and zero hours concisely', () => {
+  test('formats whole, fractional, large, and zero hours concisely', () => {
     expect(formatHours(6)).toBe('6h');
     expect(formatHours(18.4)).toBe('18.4h');
     expect(formatHours(18.44)).toBe('18.4h');
+    expect(formatHours(5649.7)).toBe('5,649.7h');
+    expect(formatHours(1000)).toBe('1,000h');
     expect(formatHours(0)).toBe('0h');
   });
 
@@ -197,5 +203,85 @@ describe('fetchSteamProfile', () => {
     const promise = fetchSteamProfile(caller.signal, mockFetch, 5000);
     caller.abort();
     await expect(promise).rejects.toThrow(/Abort/i);
+  });
+});
+
+describe('steamStoreUrl and steamHeaderImageUrl', () => {
+  test('builds valid Steam Store and header artwork URLs for numeric app IDs', () => {
+    expect(steamStoreUrl(2073850)).toBe('https://store.steampowered.com/app/2073850');
+    expect(steamStoreUrl(' 730 ')).toBe('https://store.steampowered.com/app/730');
+    expect(steamHeaderImageUrl('2073850')).toBe(
+      'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2073850/header.jpg'
+    );
+  });
+
+  test('rejects non-numeric, empty, negative, or oversized app IDs', () => {
+    expect(steamStoreUrl('../bad')).toBeNull();
+    expect(steamStoreUrl('')).toBeNull();
+    expect(steamStoreUrl(-1)).toBeNull();
+    expect(steamStoreUrl('1234567890123')).toBeNull();
+    expect(steamHeaderImageUrl('abc')).toBeNull();
+    expect(steamHeaderImageUrl(undefined)).toBeNull();
+  });
+});
+
+describe('getFeaturedSteamGame', () => {
+  test('prefers current_game when playing', () => {
+    expect(getFeaturedSteamGame(baseProfile)).toEqual({
+      name: 'Elden Ring',
+      appId: '1245620',
+      isLive: true
+    });
+  });
+
+  test('falls back to matching recent game app_id if current_game_id is absent', () => {
+    expect(
+      getFeaturedSteamGame({
+        ...baseProfile,
+        current_game: 'Counter-Strike 2',
+        current_game_id: undefined
+      })
+    ).toEqual({
+      name: 'Counter-Strike 2',
+      appId: '730',
+      isLive: true
+    });
+  });
+
+  test('falls back to top recent game when offline', () => {
+    expect(
+      getFeaturedSteamGame({
+        ...baseProfile,
+        current_game: undefined,
+        current_game_id: undefined,
+        status_code: 0
+      })
+    ).toEqual({
+      name: 'Elden Ring',
+      appId: '1245620',
+      isLive: false
+    });
+  });
+
+  test('returns null when offline and no recent games', () => {
+    expect(
+      getFeaturedSteamGame({
+        ...baseProfile,
+        current_game: undefined,
+        current_game_id: undefined,
+        recent_games: []
+      })
+    ).toBeNull();
+  });
+});
+
+describe('getSegmentCount', () => {
+  test('scales proportionally with minimum 1 for positive hours', () => {
+    expect(getSegmentCount(37.1, 37.1, 16)).toBe(16);
+    expect(getSegmentCount(21.1, 37.1, 16)).toBe(9);
+    expect(getSegmentCount(0.5, 37.1, 16)).toBe(1);
+    expect(getSegmentCount(0, 37.1, 16)).toBe(0);
+    expect(getSegmentCount(10, 0, 16)).toBe(0);
+    expect(getSegmentCount(Number.NaN, 10, 16)).toBe(0);
   });
 });
