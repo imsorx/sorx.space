@@ -431,7 +431,8 @@ export function OdinforceScene() {
 
       // Keep crisp comic pixel density regardless of viewport size
       const targetStageW = Math.max(220, stageRect.width);
-      const pixelSize = Math.max(1.6, targetStageW / 230);
+      const targetStageH = Math.max(200, stageRect.height);
+      const pixelSize = Math.max(1.5, Math.min(targetStageW / 265, targetStageH / 160));
 
       logicalW = Math.max(180, Math.round(displayW / pixelSize));
       logicalH = Math.max(180, Math.round(displayH / pixelSize));
