@@ -187,11 +187,11 @@ body {
 }
 
 .right-pane {
-  padding: 36px 44px 80px;
+  padding: 36px 56px 56px;
 }
 
 .setup-section {
-  margin-bottom: 44px;
+  margin-bottom: 38px;
 }
 
 .setup-section .section-tag {
@@ -242,7 +242,7 @@ body {
 
 .dossier-list {
   border-top: 1px solid var(--line);
-  margin-bottom: 52px;
+  margin-bottom: 40px;
 }
 
 .dossier-item {
@@ -361,7 +361,7 @@ button.dossier-head {
 }
 
 .timeline-section {
-  margin-bottom: 52px;
+  margin-bottom: 40px;
 }
 
 .tl-git {
@@ -523,7 +523,7 @@ button.dossier-head {
 }
 
 .steam-section {
-  margin-bottom: 52px;
+  margin-bottom: 24px;
 }
 
 .steam-panel {
@@ -548,19 +548,26 @@ button.dossier-head {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 18px 0;
+  padding: 22px 0 18px;
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
 }
 
 .steam-banner-bg {
   position: absolute;
-  top: 0;
+  top: 6px;
   right: 0;
-  bottom: 0;
-  width: 68%;
+  bottom: 6px;
+  width: 78%;
   overflow: hidden;
   pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 24%, rgba(0, 0, 0, 0.85) 56%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 76%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.28) 24%, rgba(0, 0, 0, 0.85) 56%, #000 100%),
+    linear-gradient(180deg, transparent 0%, #000 14%, #000 76%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .steam-banner-img {
@@ -569,7 +576,8 @@ button.dossier-head {
   object-fit: cover;
   object-position: center;
   display: block;
-  filter: grayscale(1) contrast(1.18) brightness(0.8) sepia(0.55) hue-rotate(-8deg) saturate(1.45);
+  opacity: 0.9;
+  filter: grayscale(1) contrast(1.16) brightness(0.72) sepia(0.55) hue-rotate(-8deg) saturate(1.4);
 }
 
 .steam-halftone {
@@ -578,16 +586,7 @@ button.dossier-head {
   pointer-events: none;
   background-image: radial-gradient(rgba(7, 8, 13, 0.52) 1px, transparent 1px);
   background-size: 4px 4px;
-  opacity: 0.55;
-}
-
-.steam-banner-bg::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, var(--bg) 0%, rgba(7, 8, 13, 0.72) 28%, rgba(7, 8, 13, 0.18) 100%),
-    linear-gradient(180deg, rgba(7, 8, 13, 0.35) 0%, rgba(7, 8, 13, 0.05) 50%, rgba(7, 8, 13, 0.52) 100%);
+  opacity: 0.5;
 }
 
 .steam-banner-fg {
@@ -596,9 +595,9 @@ button.dossier-head {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 96px;
-  max-width: 65%;
+  gap: 14px;
+  min-height: 92px;
+  max-width: 72%;
 }
 
 .steam-status {
@@ -683,7 +682,8 @@ button.dossier-head {
 }
 
 .steam-recent {
-  padding: 16px 0 18px;
+  border-top: 1px dashed rgba(255, 244, 204, 0.09);
+  padding: 14px 0 18px;
 }
 
 .steam-recent-head {
@@ -713,9 +713,9 @@ button.dossier-head {
 
 .steam-games-row {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto 52px;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(180px, 280px) 52px;
   align-items: center;
-  gap: 10px 12px;
+  gap: 10px 16px;
   padding: 2px 0;
   font-size: 0.84rem;
   position: relative;
@@ -743,8 +743,8 @@ button.dossier-head {
 .steam-games-row:not(:last-child) .steam-node-col::after {
   content: '';
   position: absolute;
-  top: 72%;
-  bottom: -82%;
+  top: calc(50% + 7px);
+  bottom: calc(-50% - 1px);
   left: 50%;
   width: 1px;
   transform: translateX(-0.5px);
@@ -770,8 +770,7 @@ button.dossier-head {
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
   gap: 2px;
-  width: 156px;
-  flex-shrink: 0;
+  width: 100%;
   align-items: center;
 }
 
@@ -887,7 +886,7 @@ button.dossier-head {
     min-height: 240px;
   }
   .right-pane {
-    padding: 32px 24px;
+    padding: 28px 24px 48px;
   }
   .links-bottom a,
   .links-bottom button,
@@ -912,10 +911,18 @@ button.dossier-head {
   }
   .steam-banner-bg {
     width: 100%;
-    opacity: 0.45;
+    opacity: 0.4;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
+    -webkit-mask-composite: source-over;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 72%, transparent 100%);
+    mask-composite: add;
   }
   .steam-banner-fg {
     max-width: 100%;
+  }
+  .steam-games-row {
+    grid-template-columns: 16px minmax(0, 1fr) 88px 48px;
+    gap: 10px 10px;
   }
   .steam-seg-bar {
     width: 88px;
