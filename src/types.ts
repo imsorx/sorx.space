@@ -28,3 +28,29 @@ export interface SetupCategory {
   note?: string;
   items: SetupItem[];
 }
+
+export interface SteamRecentGame {
+  app_id: number;
+  name: string;
+  playtime_2weeks_hours: number;
+}
+
+export interface SteamProfile {
+  steam_id: string;
+  username: string;
+  display_name: string;
+  profile_url: string;
+  avatar_url: string;
+  status: string;
+  status_code: number;
+  current_game?: string;
+  current_game_id?: string;
+  country?: string;
+  level?: number;
+  games_count?: number;
+  total_playtime_hours?: number;
+  recent_games?: SteamRecentGame[];
+  is_public: boolean;
+  last_logoff?: string;
+  fetched_at: string;
+}
