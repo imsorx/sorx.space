@@ -11,6 +11,12 @@ bun install
 # Optional: sync projects from GitHub Repos API into src/data/projects.json
 bun run sync
 
+# Optional: sync latest 3 tracks from a public Spotify playlist (unofficial embed parser + iTunes previews)
+bun run sync:music -- --playlist "https://open.spotify.com/playlist/<id>"
+
+# Optional: add a single track (keeps latest 3) into src/data/music.json via iTunes API
+bun run sync:music "Artist Song" --spotify "<url>"
+
 # Start local dev server
 bun run dev
 
@@ -29,6 +35,7 @@ bun run build
 - `src/components/DossierSection.tsx`: Expandable borderless project list
 - `src/components/TimelineSection.tsx`: Git-graph style career timeline ending at `origin`
 - `src/components/SetupSection.tsx`: Local hardware, editor, and terminal setup view (`#setup`)
+- `src/components/MusicSection.tsx`: Native 30-second audio preview mini player (`04 / On Repeat`)
 - `scripts/sync-github.ts`: Opt-in sync of recent public repos into `src/data/projects.json` (timeline and setup are maintained locally in `src/data/`)
 
 ## Design Decisions

@@ -54,3 +54,14 @@ export interface SteamProfile {
   last_logoff?: string;
   fetched_at: string;
 }
+
+export interface MusicTrack {
+  title: string;
+  artist: string;
+  album?: string;
+  artwork_url?: string;
+  preview_url: string;
+  spotify_url?: string;
+  itunes_track_id?: number;
+  duration_seconds?: number;
+}
