@@ -3,6 +3,7 @@ import type { MusicTrack } from '../types';
 
 export const DEFAULT_PREVIEW_SECONDS = 30;
 export const TOTAL_PROGRESS_SEGMENTS = 24;
+export const MAX_MUSIC_TRACKS = 3;
 
 export function formatTime(seconds: number): string {
   const safe = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
@@ -103,7 +104,28 @@ export function parseMusicTrack(raw: unknown): MusicTrack | null {
   return track;
 }
 
+export function parseMusicTracks(
+  raw: unknown,
+  maxTracks = MAX_MUSIC_TRACKS
+): MusicTrack[] {
+  if (maxTracks <= 0) return [];
+  if (Array.isArray(raw)) {
+    const tracks: MusicTrack[] = [];
+    for (const item of raw) {
+      const parsed = parseMusicTrack(item);
+      if (parsed) {
+        tracks.push(parsed);
+        if (tracks.length >= maxTracks) break;
+      }
+    }
+    return tracks;
+  }
+  const single = parseMusicTrack(raw);
+  return single ? [single] : [];
+}
+
 export interface AudioElementLike {
+  src?: string;
   currentTime: number;
   duration: number;
   play(): Promise<void>;
@@ -122,6 +144,7 @@ export interface AudioControllerCallbacks {
 
 export interface AudioController {
   togglePlay(): Promise<void>;
+  switchSource(url: string): void;
   seekTo(time: number): void;
   dispose(): void;
 }
@@ -214,6 +237,20 @@ export function attachAudioController(
         if (!disposed && attemptId === playAttemptId) {
           isPending = false;
         }
+      }
+    },
+    switchSource(url: string) {
+      if (disposed) return;
+      playAttemptId += 1;
+      isPending = false;
+      needsReload = false;
+      el.pause();
+      setPlaying(false);
+      callbacks.onErrorChange(false);
+      callbacks.onTimeChange(0);
+      el.src = url;
+      if (url) {
+        el.load();
       }
     },
     seekTo(time: number) {

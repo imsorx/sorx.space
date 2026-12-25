@@ -1,15 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import {
   DEFAULT_PREVIEW_SECONDS,
+  MAX_MUSIC_TRACKS,
   TOTAL_PROGRESS_SEGMENTS,
   attachAudioController,
   formatTime,
   getProgressSegments,
   getSeekTime,
   parseMusicTrack,
+  parseMusicTracks,
   type AudioElementLike
 } from '../src/lib/music';
-import { parseItunesResult, parseSyncArgs } from '../scripts/sync-music';
+import {
+  extractSpotifyPlaylistId,
+  parseItunesResult,
+  parseSpotifyEmbedTracks,
+  parseSyncArgs,
+  upsertMusicTrack
+} from '../scripts/sync-music';
 
 describe('music constants', () => {
   test('exports expected defaults', () => {
@@ -138,11 +146,61 @@ describe('parseMusicTrack', () => {
   });
 });
 
+describe('parseMusicTracks', () => {
+  const mk = (title: string, id: number) => ({
+    title,
+    artist: 'Lane 8',
+    preview_url: `https://audio-ssl.itunes.apple.com/${id}.m4a`,
+    itunes_track_id: id
+  });
+
+  test('parses arrays, filters invalid entries, and caps at MAX_MUSIC_TRACKS (3)', () => {
+    expect(MAX_MUSIC_TRACKS).toBe(3);
+    const result = parseMusicTracks([
+      mk('One', 1),
+      { bad: true },
+      mk('Two', 2),
+      mk('Three', 3),
+      mk('Four', 4)
+    ]);
+    expect(result.map((t) => t.title)).toEqual(['One', 'Two', 'Three']);
+  });
+
+  test('accepts a legacy single track object and returns [] for invalid values', () => {
+    expect(parseMusicTracks(mk('Solo', 9)).map((t) => t.title)).toEqual(['Solo']);
+    expect(parseMusicTracks(null)).toEqual([]);
+    expect(parseMusicTracks('bad')).toEqual([]);
+  });
+});
+
+describe('upsertMusicTrack', () => {
+  const mk = (title: string, artist: string, id: number) => ({
+    title,
+    artist,
+    preview_url: `https://audio-ssl.itunes.apple.com/${id}.m4a`,
+    itunes_track_id: id,
+    duration_seconds: 30
+  });
+
+  test('prepends new track, dedupes by itunes_track_id or title+artist, and caps at 3', () => {
+    const existing = [mk('One', 'A', 1), mk('Two', 'B', 2), mk('Three', 'C', 3)];
+    const moved = upsertMusicTrack(existing, mk('Two', 'B', 2));
+    expect(moved.map((t) => t.title)).toEqual(['Two', 'One', 'Three']);
+
+    const added = upsertMusicTrack(existing, mk('Four', 'D', 4));
+    expect(added.map((t) => t.title)).toEqual(['Four', 'One', 'Two']);
+
+    const dedupedByName = upsertMusicTrack(existing, mk('one', 'a', 99));
+    expect(dedupedByName.map((t) => t.itunes_track_id)).toEqual([99, 2, 3]);
+  });
+});
+
 describe('parseSyncArgs', () => {
   test('joins positional query words when no flags are provided', () => {
     expect(parseSyncArgs(['M83', 'Midnight', 'City'])).toEqual({
       query: 'M83 Midnight City',
-      spotifyUrl: null
+      spotifyUrl: null,
+      playlistUrl: null
     });
   });
 
@@ -151,19 +209,80 @@ describe('parseSyncArgs', () => {
       parseSyncArgs(['M83 Midnight City', '--spotify', 'https://open.spotify.com/track/123'])
     ).toEqual({
       query: 'M83 Midnight City',
-      spotifyUrl: 'https://open.spotify.com/track/123'
+      spotifyUrl: 'https://open.spotify.com/track/123',
+      playlistUrl: null
     });
   });
 
   test('supports --spotify without a query and empty argv', () => {
     expect(parseSyncArgs(['--spotify', 'https://open.spotify.com/playlist/abc'])).toEqual({
       query: null,
-      spotifyUrl: 'https://open.spotify.com/playlist/abc'
+      spotifyUrl: 'https://open.spotify.com/playlist/abc',
+      playlistUrl: null
+    });
+    expect(parseSyncArgs(['--playlist', 'https://open.spotify.com/playlist/5fTKp5LmRtEKs8OB9yyDlP'])).toEqual({
+      query: null,
+      spotifyUrl: null,
+      playlistUrl: 'https://open.spotify.com/playlist/5fTKp5LmRtEKs8OB9yyDlP'
+    });
+    expect(parseSyncArgs(['--playlist=https://open.spotify.com/playlist/5fTKp5LmRtEKs8OB9yyDlP'])).toEqual({
+      query: null,
+      spotifyUrl: null,
+      playlistUrl: 'https://open.spotify.com/playlist/5fTKp5LmRtEKs8OB9yyDlP'
     });
     expect(parseSyncArgs([])).toEqual({
       query: null,
-      spotifyUrl: null
+      spotifyUrl: null,
+      playlistUrl: null
     });
+  });
+});
+
+describe('extractSpotifyPlaylistId and parseSpotifyEmbedTracks', () => {
+  test('extracts valid playlist IDs and rejects non-playlist URLs', () => {
+    expect(
+      extractSpotifyPlaylistId(
+        'https://open.spotify.com/playlist/5fTKp5LmRtEKs8OB9yyDlP?si=31JF-nCZSOuSaE_YwNaoHQ'
+      )
+    ).toBe('5fTKp5LmRtEKs8OB9yyDlP');
+    expect(extractSpotifyPlaylistId('https://open.spotify.com/track/123')).toBeNull();
+    expect(extractSpotifyPlaylistId('https://example.com/playlist/abc')).toBeNull();
+    expect(extractSpotifyPlaylistId('not-a-url')).toBeNull();
+  });
+
+  test('returns the last N tracks newest-first and normalizes nbsp in artists', () => {
+    const nextData = {
+      props: {
+        pageProps: {
+          state: {
+            data: {
+              entity: {
+                trackList: [
+                  { title: 'Old Track', subtitle: 'Artist Zero' },
+                  { title: 'Kamili', subtitle: 'Francis Mercier,\u00a0Nitefreak' },
+                  { title: 'Memories', subtitle: 'Sultan + Shepard,\u00a0The Kite String Tangle' },
+                  { title: 'Quiet Rush', subtitle: 'Lane 8,\u00a0Sultan + Shepard' }
+                ]
+              }
+            }
+          }
+        }
+      }
+    };
+    const html = `<html><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(nextData)}</script></html>`;
+
+    expect(parseSpotifyEmbedTracks(html, 3)).toEqual([
+      { title: 'Quiet Rush', artist: 'Lane 8, Sultan + Shepard' },
+      { title: 'Memories', artist: 'Sultan + Shepard, The Kite String Tangle' },
+      { title: 'Kamili', artist: 'Francis Mercier, Nitefreak' }
+    ]);
+  });
+
+  test('returns [] when __NEXT_DATA__ is missing or malformed', () => {
+    expect(parseSpotifyEmbedTracks('<html></html>', 3)).toEqual([]);
+    expect(
+      parseSpotifyEmbedTracks('<script id="__NEXT_DATA__">{bad-json</script>', 3)
+    ).toEqual([]);
   });
 });
 
@@ -248,6 +367,7 @@ function createFakeAudio() {
   let nextPlay: () => Promise<void> = () => Promise.resolve();
 
   const el: AudioElementLike = {
+    src: '',
     currentTime: 0,
     duration: 30,
     play() {
@@ -372,6 +492,33 @@ describe('attachAudioController', () => {
     expect(fake.counts().loadCalls).toBe(1);
     expect(time).toBe(0);
     expect(error).toBe(false);
+    ctrl.dispose();
+  });
+
+  test('switchSource resets internal playing state so immediate togglePlay starts new track', async () => {
+    const fake = createFakeAudio();
+    let playing = false;
+    let time = 12;
+    let error = true;
+    const ctrl = attachAudioController(fake.el, {
+      onPlayingChange: (v) => { playing = v; },
+      onTimeChange: (v) => { time = v; },
+      onDurationChange: () => {},
+      onErrorChange: (v) => { error = v; }
+    });
+
+    await ctrl.togglePlay();
+    expect(playing).toBe(true);
+
+    ctrl.switchSource('https://audio-ssl.itunes.apple.com/next.m4a');
+    expect(playing).toBe(false);
+    expect(time).toBe(0);
+    expect(error).toBe(false);
+    expect(fake.el.src).toBe('https://audio-ssl.itunes.apple.com/next.m4a');
+
+    await ctrl.togglePlay();
+    expect(fake.counts().playCalls).toBe(2);
+    expect(playing).toBe(true);
     ctrl.dispose();
   });
 });

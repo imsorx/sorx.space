@@ -7,28 +7,33 @@ import {
   formatTime,
   getProgressSegments,
   getSeekTime,
-  parseMusicTrack,
+  parseMusicTracks,
   type AudioController
 } from '../lib/music';
 
 const SEGMENT_INDICES = Array.from({ length: TOTAL_PROGRESS_SEGMENTS }, (_, i) => i);
 
 export function MusicSection() {
-  const track = parseMusicTrack(musicData);
-  if (!track) return null;
+  const tracks = parseMusicTracks(musicData);
+  if (tracks.length === 0) return null;
 
-  const hasAudio = Boolean(track.preview_url);
-  const initialDuration = track.duration_seconds ?? DEFAULT_PREVIEW_SECONDS;
-
+  const [selectedIndex, setSelectedIndex] = createSignal(0);
   const [isPlaying, setIsPlaying] = createSignal(false);
   const [currentTime, setCurrentTime] = createSignal(0);
-  const [duration, setDuration] = createSignal(initialDuration);
+  const [duration, setDuration] = createSignal(
+    tracks[0].duration_seconds ?? DEFAULT_PREVIEW_SECONDS
+  );
   const [hasError, setHasError] = createSignal(false);
-  const [artFailed, setArtFailed] = createSignal(false);
+  const [artFailedUrl, setArtFailedUrl] = createSignal<string | null>(null);
 
   let audioRef: HTMLAudioElement | undefined;
   let controller: AudioController | undefined;
   let barRef: HTMLDivElement | undefined;
+
+  const activeTrack = () => tracks[selectedIndex()] ?? tracks[0];
+  const hasAudio = () => Boolean(activeTrack().preview_url);
+  const spotifyUrl = () =>
+    activeTrack().spotify_url ?? tracks.find((t) => t.spotify_url)?.spotify_url;
 
   const bindAudio = (el: HTMLAudioElement) => {
     controller?.dispose();
@@ -48,13 +53,31 @@ export function MusicSection() {
   });
 
   const togglePlay = async () => {
-    if (!hasAudio || !controller) return;
+    if (!hasAudio() || !controller) return;
     await controller.togglePlay();
+  };
+
+  const selectTrack = async (index: number) => {
+    const next = tracks[index];
+    if (!next) return;
+
+    if (index === selectedIndex()) {
+      await togglePlay();
+      return;
+    }
+
+    setSelectedIndex(index);
+    setDuration(next.duration_seconds ?? DEFAULT_PREVIEW_SECONDS);
+    controller?.switchSource(next.preview_url);
+
+    if (next.preview_url) {
+      await controller?.togglePlay();
+    }
   };
 
   const seekToSegment = (segmentIndex: number) => {
     const el = audioRef;
-    if (!hasAudio || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    if (!hasAudio() || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
     const target = getSeekTime(segmentIndex, TOTAL_PROGRESS_SEGMENTS, el.duration);
     if (target === null) return;
     controller.seekTo(target);
@@ -72,7 +95,7 @@ export function MusicSection() {
 
   const onBarKeyDown = (event: KeyboardEvent) => {
     const el = audioRef;
-    if (!hasAudio || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    if (!hasAudio() || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     const step = el.duration / TOTAL_PROGRESS_SEGMENTS;
@@ -86,7 +109,15 @@ export function MusicSection() {
   const filledSegments = () =>
     getProgressSegments(currentTime(), duration(), TOTAL_PROGRESS_SEGMENTS);
 
-  const artistLine = () => (track.album ? `${track.artist} · ${track.album}` : track.artist);
+  const artistLine = () => {
+    const t = activeTrack();
+    return t.album ? `${t.artist} · ${t.album}` : t.artist;
+  };
+
+  const artworkSrc = () => {
+    const url = activeTrack().artwork_url;
+    return url && url !== artFailedUrl() ? url : null;
+  };
 
   return (
     <section class="music-section" aria-labelledby="music-heading">
@@ -95,35 +126,31 @@ export function MusicSection() {
       </div>
 
       <div class="music-panel">
-        <Show when={hasAudio}>
-          <audio preload="none" src={track.preview_url} ref={bindAudio} />
-        </Show>
+        <audio preload="none" src={tracks[0].preview_url || undefined} ref={bindAudio} />
 
         <div class="music-row">
           <div class="music-cover" aria-hidden="true">
             <Show
-              when={track.artwork_url && !artFailed()}
+              when={artworkSrc()}
               fallback={<span class="music-cover-glyph">30s</span>}
             >
-              <img
-                class="music-cover-img"
-                src={track.artwork_url}
-                alt=""
-                width="52"
-                height="52"
-                loading="lazy"
-                onError={() => setArtFailed(true)}
-              />
+              {(src) => (
+                <img
+                  class="music-cover-img"
+                  src={src()}
+                  alt=""
+                  width="52"
+                  height="52"
+                  loading="lazy"
+                  onError={() => setArtFailedUrl(src())}
+                />
+              )}
             </Show>
             <div class="music-cover-halftone" />
           </div>
 
           <div class="music-track-info">
-            <span class="music-eyebrow">
-              <span class="music-dot" classList={{ 'music-dot-playing': isPlaying() }} aria-hidden="true" />
-              <span>On Repeat</span>
-            </span>
-            <span class="music-title">{track.title}</span>
+            <span class="music-title">{activeTrack().title}</span>
             <span class="music-artist">{artistLine()}</span>
           </div>
 
@@ -131,20 +158,24 @@ export function MusicSection() {
             type="button"
             class="music-play-btn"
             classList={{ playing: isPlaying() }}
-            disabled={!hasAudio}
-            aria-label={isPlaying() ? `Pause ${track.title}` : `Play 30s preview of ${track.title}`}
+            disabled={!hasAudio()}
+            aria-label={
+              isPlaying()
+                ? `Pause ${activeTrack().title}`
+                : `Play 30s preview of ${activeTrack().title}`
+            }
             onClick={() => void togglePlay()}
           >
-            {isPlaying() ? 'Pause' : 'Play 30s'}
+            {isPlaying() ? 'Pause' : 'Play'}
           </button>
         </div>
 
         <div class="music-progress-row">
           <div
             class="music-seg-bar"
-            classList={{ disabled: !hasAudio }}
+            classList={{ disabled: !hasAudio() }}
             role="slider"
-            tabIndex={hasAudio ? 0 : -1}
+            tabIndex={hasAudio() ? 0 : -1}
             aria-label="Preview progress"
             aria-valuemin={0}
             aria-valuemax={Math.round(duration())}
@@ -176,23 +207,51 @@ export function MusicSection() {
           </span>
         </div>
 
-        <Show when={!hasAudio || hasError()}>
+        <Show when={!hasAudio() || hasError()}>
           <p class="music-status" role="status" aria-live="polite">
-            {!hasAudio ? 'Preview unavailable' : 'Could not load preview.'}
+            {!hasAudio() ? 'Preview unavailable' : 'Could not load preview.'}
           </p>
+        </Show>
+
+        <Show when={tracks.length > 1}>
+          <ul class="music-list" aria-label="Latest tracks">
+            <For each={tracks}>
+              {(item, idx) => {
+                const isActive = () => idx() === selectedIndex();
+                return (
+                  <li class="music-list-item">
+                    <button
+                      type="button"
+                      class="music-track-btn"
+                      classList={{ active: isActive() }}
+                      aria-current={isActive() ? 'true' : undefined}
+                      onClick={() => void selectTrack(idx())}
+                    >
+                      <span class="music-track-node" aria-hidden="true">
+                        {isActive() ? '*' : '○'}
+                      </span>
+                      <span class="music-track-label">
+                        <span class="music-track-name">{item.title}</span>
+                        <span class="music-track-by">{item.artist}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              }}
+            </For>
+          </ul>
         </Show>
       </div>
 
-      <div class="music-footer">
-        <span>30s preview</span>
-        <Show when={track.spotify_url}>
-          {(url) => (
+      <Show when={spotifyUrl()}>
+        {(url) => (
+          <div class="music-footer">
             <a class="music-spotify-link" href={url()} target="_blank" rel="noopener">
               Open on Spotify ↗
             </a>
-          )}
-        </Show>
-      </div>
+          </div>
+        )}
+      </Show>
     </section>
   );
 }
