@@ -102,3 +102,139 @@ export function parseMusicTrack(raw: unknown): MusicTrack | null {
 
   return track;
 }
+
+export interface AudioElementLike {
+  currentTime: number;
+  duration: number;
+  play(): Promise<void>;
+  pause(): void;
+  load(): void;
+  addEventListener(type: string, listener: () => void): void;
+  removeEventListener(type: string, listener: () => void): void;
+}
+
+export interface AudioControllerCallbacks {
+  onPlayingChange(playing: boolean): void;
+  onTimeChange(time: number): void;
+  onDurationChange(duration: number): void;
+  onErrorChange(hasError: boolean): void;
+}
+
+export interface AudioController {
+  togglePlay(): Promise<void>;
+  seekTo(time: number): void;
+  dispose(): void;
+}
+
+export function attachAudioController(
+  el: AudioElementLike,
+  callbacks: AudioControllerCallbacks
+): AudioController {
+  let isPlaying = false;
+  let isPending = false;
+  let needsReload = false;
+  let disposed = false;
+  let playAttemptId = 0;
+
+  const setPlaying = (next: boolean) => {
+    isPlaying = next;
+    callbacks.onPlayingChange(next);
+  };
+
+  const onLoadedMetadata = () => {
+    if (!disposed && Number.isFinite(el.duration) && el.duration > 0) {
+      callbacks.onDurationChange(el.duration);
+    }
+  };
+
+  const onTimeUpdate = () => {
+    if (!disposed && Number.isFinite(el.currentTime)) {
+      callbacks.onTimeChange(el.currentTime);
+    }
+  };
+
+  const onPlay = () => {
+    if (!disposed) setPlaying(true);
+  };
+
+  const onPause = () => {
+    if (!disposed) setPlaying(false);
+  };
+
+  const onEnded = () => {
+    if (disposed) return;
+    setPlaying(false);
+    callbacks.onTimeChange(0);
+  };
+
+  const onError = () => {
+    if (disposed) return;
+    isPending = false;
+    needsReload = true;
+    setPlaying(false);
+    callbacks.onErrorChange(true);
+  };
+
+  el.addEventListener('loadedmetadata', onLoadedMetadata);
+  el.addEventListener('timeupdate', onTimeUpdate);
+  el.addEventListener('play', onPlay);
+  el.addEventListener('pause', onPause);
+  el.addEventListener('ended', onEnded);
+  el.addEventListener('error', onError);
+
+  return {
+    async togglePlay() {
+      if (disposed || isPending) return;
+
+      if (isPlaying) {
+        el.pause();
+        setPlaying(false);
+        return;
+      }
+
+      callbacks.onErrorChange(false);
+      if (needsReload) {
+        el.load();
+        callbacks.onTimeChange(0);
+        needsReload = false;
+      }
+
+      const attemptId = ++playAttemptId;
+      isPending = true;
+      try {
+        await el.play();
+        if (disposed || attemptId !== playAttemptId) return;
+        setPlaying(true);
+      } catch {
+        if (disposed || attemptId !== playAttemptId) return;
+        needsReload = true;
+        setPlaying(false);
+        callbacks.onErrorChange(true);
+      } finally {
+        if (!disposed && attemptId === playAttemptId) {
+          isPending = false;
+        }
+      }
+    },
+    seekTo(time: number) {
+      if (disposed || !Number.isFinite(time) || !Number.isFinite(el.duration) || el.duration <= 0) {
+        return;
+      }
+      const clamped = Math.max(0, Math.min(el.duration, time));
+      el.currentTime = clamped;
+      callbacks.onTimeChange(clamped);
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      isPending = false;
+      el.pause();
+      el.removeEventListener('loadedmetadata', onLoadedMetadata);
+      el.removeEventListener('timeupdate', onTimeUpdate);
+      el.removeEventListener('play', onPlay);
+      el.removeEventListener('pause', onPause);
+      el.removeEventListener('ended', onEnded);
+      el.removeEventListener('error', onError);
+    }
+  };
+}
