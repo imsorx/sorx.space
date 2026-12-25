@@ -11,7 +11,10 @@ bun install
 # Optional: sync projects from GitHub Repos API into src/data/projects.json
 bun run sync
 
-# Optional: fetch 30-second song preview metadata into src/data/music.json via iTunes API
+# Optional: sync latest 3 tracks from a public Spotify playlist (unofficial embed parser + iTunes previews)
+bun run sync:music -- --playlist "https://open.spotify.com/playlist/<id>"
+
+# Optional: add a single track (keeps latest 3) into src/data/music.json via iTunes API
 bun run sync:music "Artist Song" --spotify "<url>"
 
 # Start local dev server
