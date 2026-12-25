@@ -2,6 +2,7 @@ import { createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { AmbientBg } from './components/AmbientBg';
 import { OdinforceScene } from './components/OdinforceScene';
 import { DossierSection } from './components/DossierSection';
+import { MusicSection } from './components/MusicSection';
 import { SetupSection } from './components/SetupSection';
 import { SteamSection } from './components/SteamSection';
 import { TimelineSection } from './components/TimelineSection';
@@ -178,6 +179,8 @@ export default function App() {
             <TimelineSection entries={timeline} />
 
             <SteamSection />
+
+            <MusicSection />
           </Show>
         </main>
       </div>
