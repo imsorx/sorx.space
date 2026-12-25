@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "sync": "bun run scripts/sync-github.ts",
+    "sync:music": "bun run scripts/sync-music.ts",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",

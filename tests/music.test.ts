@@ -7,6 +7,7 @@ import {
   getSeekTime,
   parseMusicTrack
 } from '../src/lib/music';
+import { parseItunesResult, parseSyncArgs } from '../scripts/sync-music';
 
 describe('music constants', () => {
   test('exports expected defaults', () => {
@@ -132,5 +133,107 @@ describe('parseMusicTrack', () => {
     expect(parseMusicTrack({ artist: 'M83', preview_url: '' })).toBeNull();
     expect(parseMusicTrack({ title: '  ', artist: 'M83', preview_url: '' })).toBeNull();
     expect(parseMusicTrack({ title: 'Midnight City', artist: '', preview_url: '' })).toBeNull();
+  });
+});
+
+describe('parseSyncArgs', () => {
+  test('joins positional query words when no flags are provided', () => {
+    expect(parseSyncArgs(['M83', 'Midnight', 'City'])).toEqual({
+      query: 'M83 Midnight City',
+      spotifyUrl: null
+    });
+  });
+
+  test('extracts --spotify flag alongside query', () => {
+    expect(
+      parseSyncArgs(['M83 Midnight City', '--spotify', 'https://open.spotify.com/track/123'])
+    ).toEqual({
+      query: 'M83 Midnight City',
+      spotifyUrl: 'https://open.spotify.com/track/123'
+    });
+  });
+
+  test('supports --spotify without a query and empty argv', () => {
+    expect(parseSyncArgs(['--spotify', 'https://open.spotify.com/playlist/abc'])).toEqual({
+      query: null,
+      spotifyUrl: 'https://open.spotify.com/playlist/abc'
+    });
+    expect(parseSyncArgs([])).toEqual({
+      query: null,
+      spotifyUrl: null
+    });
+  });
+});
+
+describe('parseItunesResult', () => {
+  test('maps a valid iTunes payload and upgrades artwork to 300x300bb', () => {
+    const payload = {
+      resultCount: 1,
+      results: [
+        {
+          trackId: 472909800,
+          trackName: 'Midnight City',
+          artistName: 'M83',
+          collectionName: "Hurry Up, We're Dreaming",
+          artworkUrl100: 'https://is1-ssl.mzstatic.com/image/thumb/Music/100x100bb.jpg',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/itunes-assets/preview.m4a'
+        }
+      ]
+    };
+
+    expect(parseItunesResult(payload, 'https://open.spotify.com/track/123')).toEqual({
+      title: 'Midnight City',
+      artist: 'M83',
+      album: "Hurry Up, We're Dreaming",
+      artwork_url: 'https://is1-ssl.mzstatic.com/image/thumb/Music/300x300bb.jpg',
+      preview_url: 'https://audio-ssl.itunes.apple.com/itunes-assets/preview.m4a',
+      spotify_url: 'https://open.spotify.com/track/123',
+      itunes_track_id: 472909800,
+      duration_seconds: 30
+    });
+  });
+
+  test('omits unsafe spotify_url', () => {
+    const payload = {
+      results: [
+        {
+          trackId: 1,
+          trackName: 'Midnight City',
+          artistName: 'M83',
+          previewUrl: 'https://audio-ssl.itunes.apple.com/preview.m4a'
+        }
+      ]
+    };
+    const track = parseItunesResult(payload, 'javascript:alert(1)');
+    expect(track).toEqual({
+      title: 'Midnight City',
+      artist: 'M83',
+      preview_url: 'https://audio-ssl.itunes.apple.com/preview.m4a',
+      itunes_track_id: 1,
+      duration_seconds: 30
+    });
+    expect(track?.spotify_url).toBeUndefined();
+  });
+
+  test('returns null for empty results, missing/unsafe previewUrl, or malformed payload', () => {
+    expect(parseItunesResult({ results: [] })).toBeNull();
+    expect(
+      parseItunesResult({
+        results: [{ trackName: 'Midnight City', artistName: 'M83' }]
+      })
+    ).toBeNull();
+    expect(
+      parseItunesResult({
+        results: [
+          {
+            trackName: 'Midnight City',
+            artistName: 'M83',
+            previewUrl: 'javascript:alert(1)'
+          }
+        ]
+      })
+    ).toBeNull();
+    expect(parseItunesResult(null)).toBeNull();
+    expect(parseItunesResult({ results: 'not-an-array' })).toBeNull();
   });
 });
