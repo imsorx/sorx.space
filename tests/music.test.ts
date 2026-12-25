@@ -2,10 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import {
   DEFAULT_PREVIEW_SECONDS,
   TOTAL_PROGRESS_SEGMENTS,
+  attachAudioController,
   formatTime,
   getProgressSegments,
   getSeekTime,
-  parseMusicTrack
+  parseMusicTrack,
+  type AudioElementLike
 } from '../src/lib/music';
 import { parseItunesResult, parseSyncArgs } from '../scripts/sync-music';
 
@@ -235,5 +237,141 @@ describe('parseItunesResult', () => {
     ).toBeNull();
     expect(parseItunesResult(null)).toBeNull();
     expect(parseItunesResult({ results: 'not-an-array' })).toBeNull();
+  });
+});
+
+function createFakeAudio() {
+  const listeners = new Map<string, Set<() => void>>();
+  let loadCalls = 0;
+  let pauseCalls = 0;
+  let playCalls = 0;
+  let nextPlay: () => Promise<void> = () => Promise.resolve();
+
+  const el: AudioElementLike = {
+    currentTime: 0,
+    duration: 30,
+    play() {
+      playCalls += 1;
+      return nextPlay();
+    },
+    pause() {
+      pauseCalls += 1;
+    },
+    load() {
+      loadCalls += 1;
+      el.currentTime = 0;
+    },
+    addEventListener(type, fn) {
+      let set = listeners.get(type);
+      if (!set) {
+        set = new Set();
+        listeners.set(type, set);
+      }
+      set.add(fn);
+    },
+    removeEventListener(type, fn) {
+      listeners.get(type)?.delete(fn);
+    }
+  };
+
+  return {
+    el,
+    emit(type: string) {
+      for (const fn of listeners.get(type) ?? []) fn();
+    },
+    setNextPlay(fn: () => Promise<void>) {
+      nextPlay = fn;
+    },
+    counts() {
+      return { loadCalls, pauseCalls, playCalls };
+    }
+  };
+}
+
+describe('attachAudioController', () => {
+  test('ignores overlapping togglePlay calls while play() is pending', async () => {
+    const fake = createFakeAudio();
+    let resolvePlay!: () => void;
+    fake.setNextPlay(() => new Promise<void>((res) => { resolvePlay = res; }));
+
+    let playing = false;
+    let error = false;
+    const ctrl = attachAudioController(fake.el, {
+      onPlayingChange: (v) => { playing = v; },
+      onTimeChange: () => {},
+      onDurationChange: () => {},
+      onErrorChange: (v) => { error = v; }
+    });
+
+    const first = ctrl.togglePlay();
+    const second = ctrl.togglePlay();
+    resolvePlay();
+    await Promise.all([first, second]);
+
+    expect(fake.counts().playCalls).toBe(1);
+    expect(playing).toBe(true);
+    expect(error).toBe(false);
+    ctrl.dispose();
+  });
+
+  test('ignores rejected play() promise after dispose()', async () => {
+    const fake = createFakeAudio();
+    let rejectPlay!: (err: unknown) => void;
+    fake.setNextPlay(() => new Promise<void>((_res, rej) => { rejectPlay = rej; }));
+
+    let errorCalls = 0;
+    const ctrl = attachAudioController(fake.el, {
+      onPlayingChange: () => {},
+      onTimeChange: () => {},
+      onDurationChange: () => {},
+      onErrorChange: (v) => { if (v) errorCalls += 1; }
+    });
+
+    const pending = ctrl.togglePlay();
+    ctrl.dispose();
+    rejectPlay(new Error('interrupted by pause'));
+    await pending;
+
+    expect(fake.counts().pauseCalls).toBe(1);
+    expect(errorCalls).toBe(0);
+  });
+
+  test('syncs playing state from external play and pause events', () => {
+    const fake = createFakeAudio();
+    let playing = false;
+    const ctrl = attachAudioController(fake.el, {
+      onPlayingChange: (v) => { playing = v; },
+      onTimeChange: () => {},
+      onDurationChange: () => {},
+      onErrorChange: () => {}
+    });
+
+    fake.emit('play');
+    expect(playing).toBe(true);
+    fake.emit('pause');
+    expect(playing).toBe(false);
+    ctrl.dispose();
+  });
+
+  test('resets currentTime to 0 and calls load() when retrying after an error', async () => {
+    const fake = createFakeAudio();
+    fake.el.currentTime = 14;
+    let time = 14;
+    let error = false;
+    const ctrl = attachAudioController(fake.el, {
+      onPlayingChange: () => {},
+      onTimeChange: (v) => { time = v; },
+      onDurationChange: () => {},
+      onErrorChange: (v) => { error = v; }
+    });
+
+    fake.emit('error');
+    expect(error).toBe(true);
+
+    await ctrl.togglePlay();
+    expect(fake.counts().loadCalls).toBe(1);
+    expect(time).toBe(0);
+    expect(error).toBe(false);
+    ctrl.dispose();
   });
 });

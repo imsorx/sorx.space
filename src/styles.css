@@ -1251,4 +1251,8 @@ button.dossier-head {
     display: inline-flex;
     align-items: center;
   }
+  .music-seg-bar {
+    min-height: 44px;
+    align-content: center;
+  }
 }

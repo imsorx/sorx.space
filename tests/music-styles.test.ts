@@ -34,9 +34,10 @@ describe('MusicSection CSS safeguards', () => {
     expect(css).toContain('.music-spotify-link:focus-visible');
   });
 
-  test('.music-play-btn and .music-spotify-link meet 44px minimum height on mobile', () => {
+  test('.music-play-btn, .music-spotify-link, and .music-seg-bar meet 44px minimum height on mobile', () => {
     const media = extractBlock(css, '@media (max-width: 880px)');
     expect(media).toMatch(/\.music-play-btn[\s\S]*min-height:\s*44px/);
     expect(media).toMatch(/\.music-spotify-link[\s\S]*min-height:\s*44px/);
+    expect(media).toMatch(/\.music-seg-bar[\s\S]*min-height:\s*44px/);
   });
 });

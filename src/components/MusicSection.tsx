@@ -3,10 +3,12 @@ import musicData from '../data/music.json';
 import {
   DEFAULT_PREVIEW_SECONDS,
   TOTAL_PROGRESS_SEGMENTS,
+  attachAudioController,
   formatTime,
   getProgressSegments,
   getSeekTime,
-  parseMusicTrack
+  parseMusicTrack,
+  type AudioController
 } from '../lib/music';
 
 const SEGMENT_INDICES = Array.from({ length: TOTAL_PROGRESS_SEGMENTS }, (_, i) => i);
@@ -25,86 +27,37 @@ export function MusicSection() {
   const [artFailed, setArtFailed] = createSignal(false);
 
   let audioRef: HTMLAudioElement | undefined;
+  let controller: AudioController | undefined;
   let barRef: HTMLDivElement | undefined;
-  let needsReload = false;
-
-  const onLoadedMetadata = () => {
-    const el = audioRef;
-    if (el && Number.isFinite(el.duration) && el.duration > 0) {
-      setDuration(el.duration);
-    }
-  };
-
-  const onTimeUpdate = () => {
-    const el = audioRef;
-    if (el && Number.isFinite(el.currentTime)) {
-      setCurrentTime(el.currentTime);
-    }
-  };
-
-  const onEnded = () => {
-    setIsPlaying(false);
-    setCurrentTime(0);
-  };
-
-  const onAudioError = () => {
-    setIsPlaying(false);
-    setHasError(true);
-    needsReload = true;
-  };
 
   const bindAudio = (el: HTMLAudioElement) => {
+    controller?.dispose();
     audioRef = el;
-    el.addEventListener('loadedmetadata', onLoadedMetadata);
-    el.addEventListener('timeupdate', onTimeUpdate);
-    el.addEventListener('ended', onEnded);
-    el.addEventListener('error', onAudioError);
+    controller = attachAudioController(el, {
+      onPlayingChange: setIsPlaying,
+      onTimeChange: setCurrentTime,
+      onDurationChange: setDuration,
+      onErrorChange: setHasError
+    });
   };
 
   onCleanup(() => {
-    const el = audioRef;
-    if (!el) return;
-    el.pause();
-    el.removeEventListener('loadedmetadata', onLoadedMetadata);
-    el.removeEventListener('timeupdate', onTimeUpdate);
-    el.removeEventListener('ended', onEnded);
-    el.removeEventListener('error', onAudioError);
+    controller?.dispose();
+    controller = undefined;
     audioRef = undefined;
   });
 
   const togglePlay = async () => {
-    const el = audioRef;
-    if (!hasAudio || !el) return;
-
-    if (isPlaying()) {
-      el.pause();
-      setIsPlaying(false);
-      return;
-    }
-
-    setHasError(false);
-    if (needsReload) {
-      el.load();
-      needsReload = false;
-    }
-
-    try {
-      await el.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-      setHasError(true);
-      needsReload = true;
-    }
+    if (!hasAudio || !controller) return;
+    await controller.togglePlay();
   };
 
   const seekToSegment = (segmentIndex: number) => {
     const el = audioRef;
-    if (!hasAudio || !el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    if (!hasAudio || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
     const target = getSeekTime(segmentIndex, TOTAL_PROGRESS_SEGMENTS, el.duration);
     if (target === null) return;
-    el.currentTime = target;
-    setCurrentTime(target);
+    controller.seekTo(target);
   };
 
   const onBarClick = (event: MouseEvent) => {
@@ -119,7 +72,7 @@ export function MusicSection() {
 
   const onBarKeyDown = (event: KeyboardEvent) => {
     const el = audioRef;
-    if (!hasAudio || !el || !Number.isFinite(el.duration) || el.duration <= 0) return;
+    if (!hasAudio || !el || !controller || !Number.isFinite(el.duration) || el.duration <= 0) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
     const step = el.duration / TOTAL_PROGRESS_SEGMENTS;
@@ -127,8 +80,7 @@ export function MusicSection() {
       event.key === 'ArrowRight'
         ? Math.min(el.duration, el.currentTime + step)
         : Math.max(0, el.currentTime - step);
-    el.currentTime = next;
-    setCurrentTime(next);
+    controller.seekTo(next);
   };
 
   const filledSegments = () =>
