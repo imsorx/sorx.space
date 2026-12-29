@@ -143,8 +143,8 @@ export default function App() {
               <a href="https://in.linkedin.com/in/imsorx" target="_blank" rel="noopener">
                 LinkedIn ↗
               </a>
-              <a href="https://blog.sorx.space" target="_blank" rel="noopener">
-                Blog ↗
+              <a href="https://etc.sorx.space" target="_blank" rel="noopener">
+                etc ↗
               </a>
               <button type="button" onClick={copyEmail}>
                 {emailLabel()}
